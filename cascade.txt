@@ -1,0 +1,12 @@
+TRUNCATE TABLE 
+    users,              
+    artists,            
+    pictures,           
+    exhibitions,        
+    exhibition_pictures, 
+    goodsgroups,       
+    user_sessions       
+RESTART IDENTITY        
+CASCADE;
+
+TRUNCATE TABLE users RESTART IDENTITY CASCADE;

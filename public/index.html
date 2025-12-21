@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Картинная галерея</title>
+    <style>
+        /* ... Стили ... (оставлены без изменений для краткости) */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px 20px;
+            display: inline-block;
+            font-size: 1em;
+        }
+
+        .user-panel {
+            position: absolute;
+            top: 0;
+            right: 0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .user-info {
+            color: #fff;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+        }
+
+        .btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-green { background: #2ecc71; }
+        .btn:hover { opacity: 0.9; }
+
+        .pictures-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .picture-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        .picture-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .picture-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .picture-info {
+            padding: 15px;
+        }
+
+        .picture-info h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #34495e;
+        }
+
+        .picture-info p {
+            font-size: 0.9em;
+            line-height: 1.6;
+            margin-bottom: 5px;
+        }
+
+        .price {
+            font-weight: bold;
+            color: #e74c3c;
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+
+        .owner-name {
+            font-size: 0.85em;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .delete-btn {
+            background: #c0392b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        .delete-btn:hover {
+            background: #e74c3c;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #333;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="password"],
+        .form-group input[type="number"],
+        .form-group input[type="url"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        /* Уведомления */
+        .error {
+            color: #c0392b;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        /* Анимации */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* ... Конец стилей ... */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Art Gallery 🖼️</h1>
+            <p class="subtitle">Добро пожаловать в нашу галерею цифровых картин</p>
+            <div class="stats">
+                Всего картин: <span id="picture-count">0</span>
+            </div>
+            
+            <div class="user-panel">
+                <span id="user-display" class="user-info" style="display: none;"></span>
+                <button id="login-btn" class="btn btn-green">Вход</button>
+                <button id="register-btn" class="btn btn-green">Регистрация</button>
+                <button id="add-picture-btn" class="btn btn-green" style="display: none;">Добавить картину</button>
+                <button id="logout-btn" class="btn" style="display: none;">Выход</button>
+            </div>
+        </header>
+
+        <main id="pictures-container" class="pictures-grid">
+            <h2>Загрузка картин...</h2>
+        </main>
+        
+        <div id="message-container"></div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div id="modal-content" class="modal-content">
+            </div>
+    </div>
+
+<script>
+    let sessionInfo = null;
+    let currentUser = null;
+    let currentRole = 'guest';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadPictures();
+        checkLoginStatus();
+        setupEventListeners();
+    });
+
+    // === УТИЛИТЫ ===
+    function showMessage(type, message) {
+        const container = document.getElementById('message-container');
+        container.innerHTML = `<div class=\"${type}\">
+            ${type === 'error' ? '❌' : '✅'} ${message}
+        </div>`;
+        setTimeout(() => container.innerHTML = '', 4000);
+    }
+    
+    function showError(message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.style.cssText = `
+            position: fixed; top: 20px; right: 20px; background: #e74c3c;
+            color: white; padding: 15px 20px; border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 1001;
+            animation: fadeIn 0.3s ease;
+        `;
+        errorDiv.textContent = message;
+        document.body.appendChild(errorDiv);
+        setTimeout(() => { errorDiv.remove(); }, 4000);
+    }
+    
+    function showSuccess(message) {
+        const successDiv = document.createElement('div');
+        successDiv.style.cssText = `
+            position: fixed; top: 20px; right: 20px; background: #2ecc71;
+            color: white; padding: 15px 20px; border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 1001;
+            animation: fadeIn 0.3s ease;
+        `;
+        successDiv.textContent = message;
+        document.body.appendChild(successDiv);
+        setTimeout(() => { successDiv.remove(); }, 3000);
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function formatPrice(price) {
+        const numPrice = Number(price);
+        if (isNaN(numPrice)) return 'N/A';
+        return new Intl.NumberFormat('ru-RU', { 
+            minimumFractionDigits: 2, 
+            maximumFractionDigits: 2 
+        }).format(numPrice);
+    }
+
+    // === МОДАЛЬНОЕ ОКНО ===
+    function openModal(contentHtml) {
+        document.getElementById('modal-content').innerHTML = contentHtml;
+        document.getElementById('modal').style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('modal').style.display = 'none';
+        document.getElementById('modal-content').innerHTML = '';
+    }
+
+    document.getElementById('modal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeModal();
+        }
+    });
+
+    // === АУТЕНТИФИКАЦИЯ И АВТОРИЗАЦИЯ ===
+    
+    async function fetchSession() {
+        try {
+            const response = await fetch('/api/auth/session');
+            if (response.ok) {
+                return await response.json();
+            }
+            return { isAuthenticated: false, userId: null, role: 'guest' };
+        } catch (error) {
+            console.error('Ошибка при получении данных сессии:', error);
+            return { isAuthenticated: false, userId: null, role: 'guest' };
+        }
+    }
+
+    async function checkLoginStatus() {
+        if (!sessionInfo) {
+            sessionInfo = await fetchSession();
+        }
+        
+        if (sessionInfo && sessionInfo.isAuthenticated) {
+            currentUser = sessionInfo.username; 
+            currentRole = sessionInfo.role; 
+            updateUIForUser(sessionInfo);
+        } else {
+            updateUIForGuest();
+        }
+    }
+    
+    function updateUIForUser(session) {
+        document.getElementById('login-btn').style.display = 'none';
+        document.getElementById('register-btn').style.display = 'none';
+        document.getElementById('logout-btn').style.display = 'block';
+        document.getElementById('add-picture-btn').style.display = 'block';
+        
+        const userDisplay = document.getElementById('user-display');
+        userDisplay.style.display = 'block';
+        // Отображение роли пользователя
+        userDisplay.textContent = `👤 ${session.username} (${session.role.toUpperCase()})`;
+    }
+
+    function updateUIForGuest() {
+        document.getElementById('login-btn').style.display = 'block';
+        document.getElementById('register-btn').style.display = 'block';
+        document.getElementById('logout-btn').style.display = 'none';
+        document.getElementById('add-picture-btn').style.display = 'none';
+        
+        const userDisplay = document.getElementById('user-display');
+        userDisplay.style.display = 'none';
+        userDisplay.textContent = '';
+    }
+    
+    function updateUIForLoginState() {
+        if (sessionInfo) {
+            if (sessionInfo.isAuthenticated) {
+                updateUIForUser(sessionInfo);
+            } else {
+                updateUIForGuest();
+            }
+        }
+    }
+
+
+    async function handleAuth(event, endpoint) {
+        event.preventDefault();
+        const form = event.target;
+        const username = form.username.value;
+        const password = form.password.value;
+        const role = form.role ? form.role.value : undefined;
+
+        try {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, role })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                showSuccess(data.message);
+                closeModal();
+                loadPictures(); // Обновляем
+            } else {
+                showError(`Ошибка: ${data.error || 'Неизвестная ошибка'}`);
+            }
+        } catch (error) {
+            console.error('Ошибка аутентификации:', error);
+            showError('Ошибка связи с сервером.');
+        }
+    }
+
+    // === КАРТИНЫ (CRUD) ===
+
+    async function loadPictures() {
+        try {
+            // 1. Получаем информацию о сессии ПЕРЕД загрузкой картин
+            sessionInfo = await fetchSession(); 
+            
+            const picturesContainer = document.getElementById('pictures-container');
+            picturesContainer.innerHTML = '<h2>Загрузка картин...</h2>';
+
+            const response = await fetch('/api/pictures');
+            if (!response.ok) {
+                throw new Error('Ошибка при загрузке данных о картинах.');
+            }
+
+            const result = await response.json();
+            
+            // ДЛЯ ОТЛАДКИ - посмотрим структуру ответа
+            console.log("📦 Структура ответа от сервера:", result);
+            
+            picturesContainer.innerHTML = '';
+            
+            // Извлекаем массив картин из result.items (пагинация) или result (если массив)
+            const pictures = result.items || result;
+            
+            console.log(`🖼️  Получено картин: ${pictures.length}`);
+            if (pictures.length > 0) {
+                console.log("Первая картина для отладки:", pictures[0]);
+            }
+            
+            document.getElementById('picture-count').textContent = pictures.length;
+            
+            if (pictures.length === 0) {
+                picturesContainer.innerHTML = '<p>Пока нет картин в галерее.</p>';
+            } else {
+                pictures.forEach(picture => {
+                    picturesContainer.appendChild(displayPicture(picture)); 
+                });
+            }
+
+            updateUIForLoginState(); 
+            
+        } catch (error) {
+            console.error('❌ Ошибка загрузки картин:', error);
+            console.error('📝 Детали ошибки:', error.message);
+            document.getElementById('pictures-container').innerHTML = '<p class="error">Ошибка загрузки данных.</p>';
+            updateUIForLoginState(); 
+        }
+    }
+
+    // ⚠️ ГЛАВНАЯ ФУНКЦИЯ: Отображение карточки с учетом прав
+    function displayPicture(picture) {
+        // ПРОВЕРКА СТРУКТУРЫ ДАННЫХ
+        console.log("Картина для отображения:", picture);
+        
+        // 1. Получаем имя владельца из разных возможных полей
+        let ownerName = 'Администратор/Система';
+        if (picture.owner && picture.owner.username) {
+            ownerName = escapeHtml(picture.owner.username);
+        } else if (picture.User && picture.User.username) {
+            ownerName = escapeHtml(picture.User.username);
+        }
+        
+        // 2. Получаем ID владельца из разных возможных мест
+        let ownerId = null;
+        if (picture.userId) {
+            ownerId = picture.userId;
+        } else if (picture.owner && picture.owner.id) {
+            ownerId = picture.owner.id;
+        } else if (picture.User && picture.User.id) {
+            ownerId = picture.User.id;
+        }
+        
+        console.log(`Владелец картины ${picture.id}: ID=${ownerId}, Name=${ownerName}`);
+        
+        const cardDiv = document.createElement('div');
+        cardDiv.classList.add('picture-card');
+        cardDiv.setAttribute('data-id', picture.id); 
+
+        cardDiv.innerHTML = `
+            <img src="${escapeHtml(picture.imageUrl)}" alt="${escapeHtml(picture.title)}">
+            <div class="picture-info">
+                <h2>${escapeHtml(picture.title)}</h2>
+                <p><strong>Художник:</strong> ${escapeHtml(picture.artist)} (${picture.year || 'не указан'})</p>
+                <p><strong>Стиль:</strong> ${escapeHtml(picture.style || 'не указан')}</p>
+                <p class="price">Цена: ${formatPrice(picture.price)} ₽</p>
+                
+                <p class="owner-name">
+                    Владелец: <strong>${ownerName}</strong>
+                </p>
+                
+                <button 
+                    class="delete-btn" 
+                    data-picture-id="${picture.id}" 
+                    title="Удалить картину"
+                    style="display: none;" 
+                >
+                    Удалить
+                </button>
+            </div>
+        `;
+
+        // --- ЛОГИКА ОТОБРАЖЕНИЯ КНОПКИ ---
+        const deleteBtn = cardDiv.querySelector('.delete-btn');
+        
+        // Проверяем, является ли пользователь владельцем или администратором
+        const currentUserId = sessionInfo ? sessionInfo.userId : null;
+        const currentUserRole = sessionInfo ? sessionInfo.role : 'guest';
+        
+        console.log(`Пользователь сессии: ID=${currentUserId}, Role=${currentUserRole}`);
+        console.log(`ID владельца картины: ${ownerId}`);
+        
+        const isOwner = currentUserId && ownerId && currentUserId == ownerId;
+        const isAdmin = currentUserRole === 'admin';
+        
+        console.log(`isOwner: ${isOwner}, isAdmin: ${isAdmin}`);
+        
+        if (isOwner || isAdmin) {
+            deleteBtn.style.display = 'block';
+            console.log(`✅ Показываем кнопку удаления для картины ${picture.id}`);
+        } else {
+            console.log(`❌ Скрываем кнопку удаления для картины ${picture.id}`);
+        }
+
+        // --- ОБРАБОТЧИК КНОПКИ УДАЛИТЬ ---
+        deleteBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (confirm(`Вы уверены, что хотите удалить картину "${picture.title}"?`)) {
+                deletePicture(picture.id);
+            }
+        });
+
+        return cardDiv;
+    }
+
+    async function deletePicture(pictureId) {
+        try {
+            const response = await fetch(`/api/pictures/${pictureId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (response.ok) {
+                showSuccess(`Картина ID ${pictureId} успешно удалена.`);
+                loadPictures(); 
+            } else if (response.status === 403) {
+                // Сервер вернул 403 Forbidden
+                showError("❌ Недостаточно прав! Вы не являетесь владельцем этой картины или администратором.");
+            } else {
+                const errorData = await response.json().catch(() => ({ error: response.statusText }));
+                showError(`Ошибка удаления: ${errorData.error || response.statusText}`);
+            }
+        } catch (error) {
+            console.error('Ошибка при удалении:', error);
+            showError('Ошибка связи с сервером при удалении.');
+        }
+    }
+
+
+    async function handleAddPicture(event) {
+        event.preventDefault();
+        const form = event.target;
+        const pictureData = {
+            title: form.title.value,
+            artist: form.artist.value,
+            year: parseInt(form.year.value),
+            description: form.description.value,
+            imageUrl: form.imageUrl.value,
+            style: form.style.value,
+            price: parseFloat(form.price.value),
+            size: form.size.value,
+        };
+
+        try {
+            const response = await fetch('/api/pictures', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(pictureData)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                showSuccess(`Картина "${pictureData.title}" успешно добавлена.`);
+                closeModal();
+                loadPictures();
+            } else if (response.status === 401) {
+                showError("❌ Вы не авторизованы для добавления картин.");
+            } else {
+                showError(`Ошибка добавления: ${data.error || 'Неизвестная ошибка'}`);
+            }
+        } catch (error) {
+            console.error('Ошибка добавления картины:', error);
+            showError('Ошибка связи с сервером при добавлении картины.');
+        }
+    }
+
+
+    // === ОБРАБОТЧИКИ СОБЫТИЙ ===
+
+    function setupEventListeners() {
+        document.getElementById('login-btn').addEventListener('click', () => {
+            const html = `
+                <h2>Вход</h2>
+                <form id="login-form">
+                    <div class="form-group"><label>Логин:</label><input type="text" name="username" required></div>
+                    <div class="form-group"><label>Пароль:</label><input type="password" name="password" required></div>
+                    <button type="submit" class="btn btn-green" style="width: 100%;">Войти</button>
+                </form>
+                <span class="close" onclick="closeModal()">&times;</span>
+            `;
+            openModal(html);
+            document.getElementById('login-form').addEventListener('submit', (e) => handleAuth(e, '/api/auth/login'));
+        });
+
+        document.getElementById('register-btn').addEventListener('click', () => {
+            const html = `
+                <h2>Регистрация</h2>
+                <form id="register-form">
+                    <div class="form-group"><label>Логин:</label><input type="text" name="username" required></div>
+                    <div class="form-group"><label>Пароль:</label><input type="password" name="password" required></div>
+                    <input type="hidden" name="role" value="user">
+                    <button type="submit" class="btn btn-green" style="width: 100%;">Зарегистрироваться</button>
+                </form>
+                <span class="close" onclick="closeModal()">&times;</span>
+            `;
+            openModal(html);
+            document.getElementById('register-form').addEventListener('submit', (e) => handleAuth(e, '/api/auth/register'));
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/auth/logout', { method: 'POST' });
+                const data = await response.json();
+                if (response.ok) {
+                    showSuccess(data.message);
+                    sessionInfo = null;
+                    loadPictures(); 
+                    updateUIForGuest(); 
+                } else {
+                    showError(data.error || 'Ошибка выхода');
+                }
+            } catch (error) {
+                console.error('Ошибка выхода:', error);
+                showError('Ошибка связи с сервером при выходе.');
+            }
+        });
+
+        document.getElementById('add-picture-btn').addEventListener('click', () => {
+            const html = `
+                <h2>Добавить новую картину</h2>
+                <form id="add-picture-form">
+                    <div class="form-group"><label>Название:</label><input type="text" name="title" required></div>
+                    <div class="form-group"><label>Художник:</label><input type="text" name="artist" required></div>
+                    <div class="form-group"><label>Год:</label><input type="number" name="year" min="1" max="2050" required></div>
+                    <div class="form-group"><label>URL Изображения:</label><input type="url" name="imageUrl" required></div>
+                    <div class="form-group"><label>Стиль:</label><input type="text" name="style"></div>
+                    <div class="form-group"><label>Цена (₽):</label><input type="number" name="price" step="0.01" min="0" required></div>
+                    <div class="form-group"><label>Размер:</label><input type="text" name="size"></div>
+                    <div class="form-group"><label>Описание:</label><textarea name="description"></textarea></div>
+                    <button type="submit" class="btn btn-green" style="width: 100%;">Добавить</button>
+                </form>
+                <span class="close" onclick="closeModal()">&times;</span>
+            `;
+            openModal(html);
+            document.getElementById('add-picture-form').addEventListener('submit', handleAddPicture);
+        });
+    }
+</script>
+</body>
+</html>

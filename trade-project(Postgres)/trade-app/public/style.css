@@ -33,6 +33,47 @@ body {
     z-index: 10;
 }
 
+.gallery-refresh-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    background: linear-gradient(120deg, rgba(233, 69, 96, 0.25), rgba(22, 33, 62, 0.9));
+    border: 1px solid rgba(233, 69, 96, 0.45);
+    box-shadow: 0 0 24px rgba(233, 69, 96, 0.15);
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+.gallery-refresh-pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: #e94560;
+    color: #fff;
+}
+
+.gallery-refresh-text {
+    flex: 1;
+    min-width: 200px;
+    color: #f1f1f1;
+}
+
+.gallery-refresh-version {
+    margin-left: auto;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.85rem;
+    color: #7bed9f;
+    opacity: 0.95;
+}
+
 .balance-display {
     font-size: 1.5rem;
     font-weight: bold;

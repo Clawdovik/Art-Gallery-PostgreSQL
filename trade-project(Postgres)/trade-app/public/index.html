@@ -35,6 +35,12 @@
             </div>
         </div>
 
+        <div id="gallery-refresh-banner" class="gallery-refresh-banner" role="status" aria-live="polite">
+            <span class="gallery-refresh-pill">Коллекция 2026</span>
+            <span class="gallery-refresh-text">100 полотен из PictureBankAPI (export 2026-05-04) — обновлённые сиды и подписи Unsplash</span>
+            <span id="app-version-pill" class="gallery-refresh-version" title="Версия сервера"></span>
+        </div>
+
         <!-- Stats Header -->
         <header>
             <div class="stats">
@@ -76,6 +82,7 @@
             checkLoginStatus();
             setupEventListeners();
             loadAchievementsCount();
+            refreshVersionPill();
 
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
@@ -85,6 +92,18 @@
                 }
             });
         });
+
+        async function refreshVersionPill() {
+            const el = document.getElementById('app-version-pill');
+            if (!el) return;
+            try {
+                const r = await fetch('/api/health');
+                if (r.ok) {
+                    const d = await r.json();
+                    if (d.version) el.textContent = 'v' + d.version;
+                }
+            } catch (_) { /* ignore */ }
+        }
 
         // ==================== УТИЛИТЫ ====================
         function showMessage(type, message) {

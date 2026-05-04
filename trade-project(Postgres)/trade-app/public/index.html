@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Art Gallery Tycoon</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Game Header -->
+        <div class="game-header">
+            <div>
+                <h1>Art Gallery <span style="color: #e94560;">Tycoon</span></h1>
+                <p class="subtitle">Строй свою империю искусства и богатства!</p>
+            </div>
+            <div style="text-align: right;">
+                <!-- Панель пользователя -->
+                <div class="user-panel">
+                    <span id="user-display" class="user-info" style="display: none;"></span>
+                    <button id="login-btn" class="btn btn-green">Вход</button>
+                    <button id="register-btn" class="btn btn-green">Регистрация</button>
+                    <!-- 🏆 НОВАЯ КНОПКА ДОСТИЖЕНИЙ -->
+                    <button id="achievements-btn" class="btn achievements-btn" style="display: none;">🏆 Достижения</button>
+                    <button id="add-picture-btn" class="btn btn-green" style="display: none;">➕ Добавить картину</button>
+                    <button id="trade-stats-btn" class="btn stats-btn" style="display: none;">📊 Статистика</button>
+                    <button id="leaderboard-btn" class="btn leaderboard-btn" style="display: none;">🏆 Лидерборд</button>
+                    <button id="logout-btn" class="btn logout-btn" style="display: none;">🚪 Выход</button>
+                </div>
+                <!-- Баланс и кнопка сбора -->
+                <div class="balance-display" style="margin-top: 10px;">
+                    💰 Баланс: <span id="user-balance">0.00</span> ₽
+                    <button class="btn-farm" onclick="collectAllIncome()">💎 Собрать весь доход</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Header -->
+        <header>
+            <div class="stats">
+                Всего картин: <span id="picture-count">0</span>
+                | На продаже: <span id="on-sale-count">0</span>
+                | Мой доход/мин: <span id="income-per-minute">0</span> ₽
+                | Достижений: <span id="achievements-count">0</span>/<span id="total-achievements">0</span>
+            </div>
+        </header>
+
+        <main id="pictures-container" class="pictures-grid">
+            <h2 style="grid-column: 1/-1; text-align: center;">Загрузка картин...</h2>
+        </main>
+        
+        <div id="message-container"></div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div id="modal-content" class="modal-content">
+        </div>
+    </div>
+
+    <!-- Подключаем Vanilla Tilt для 3D эффектов -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+
+    <script>
+        // ==================== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ====================
+        let sessionInfo = null;
+        let currentUser = null;
+        let currentRole = 'guest';
+        let userBalance = 0;
+        let userPictures = [];
+        let incomeTimers = {};
+        let achievementsData = null;
+
+        // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPictures();
+            checkLoginStatus();
+            setupEventListeners();
+            loadAchievementsCount();
+        });
+
+        // ==================== УТИЛИТЫ ====================
+        function showMessage(type, message) {
+            const container = document.getElementById('message-container');
+            container.innerHTML = `<div class="${type}">
+                ${type === 'error' ? '❌' : '✅'} ${message}
+            </div>`;
+            setTimeout(() => container.innerHTML = '', 4000);
+        }
+        
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.style.cssText = `
+                position: fixed; top: 20px; right: 20px; background: #e74c3c;
+                color: white; padding: 15px 20px; border-radius: 8px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 9999;
+                animation: fadeIn 0.3s ease;
+            `;
+            errorDiv.textContent = message;
+            document.body.appendChild(errorDiv);
+            setTimeout(() => { errorDiv.remove(); }, 4000);
+        }
+        
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.style.cssText = `
+                position: fixed; top: 20px; right: 20px; background: #2ecc71;
+                color: white; padding: 15px 20px; border-radius: 8px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 9999;
+                animation: fadeIn 0.3s ease;
+            `;
+            successDiv.textContent = message;
+            document.body.appendChild(successDiv);
+            setTimeout(() => { successDiv.remove(); }, 3000);
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function formatPrice(price) {
+            const numPrice = Number(price);
+            if (isNaN(numPrice)) return '0.00';
+            return new Intl.NumberFormat('ru-RU', { 
+                minimumFractionDigits: 2, 
+                maximumFractionDigits: 2 
+            }).format(numPrice);
+        }
+
+        // ==================== ЗАГРУЗКА КОЛИЧЕСТВА ДОСТИЖЕНИЙ ====================
+        async function loadAchievementsCount() {
+            try {
+                const response = await fetch('/api/achievements/all');
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('total-achievements').textContent = data.count || 0;
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки количества достижений:', error);
+            }
+        }
+
+        // ==================== МОДАЛЬНОЕ ОКНО ====================
+        function openModal(contentHtml) {
+            const modal = document.getElementById('modal');
+            const modalContent = document.getElementById('modal-content');
+            modalContent.innerHTML = contentHtml;
+            modal.style.display = 'block';
+
+            // Закрытие только по «чистому» клику по фону: если выделение в поле
+            // началось внутри input, а mouseup — на затемнении, не закрываем.
+            let backdropPointerDown = false;
+            modal.onmousedown = function(event) {
+                backdropPointerDown = (event.target === modal);
+            };
+            modal.onclick = function(event) {
+                if (event.target === modal && backdropPointerDown) {
+                    closeModal();
+                }
+                backdropPointerDown = false;
+            };
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            document.getElementById('modal-content').innerHTML = '';
+        }
+
+        // Функция для открытия полноэкранного просмотра с 3D эффектом и зумом
+        function openFullImage(url, title) {
+            const html = `
+                <div style="text-align: center; position: relative;">
+                    <h2 style="margin-bottom: 20px; padding-right: 30px;">${escapeHtml(title)}</h2>
+                    <div class="fullscreen-preview" id="tilt-container">
+                        <img src="${escapeHtml(url)}" 
+                             id="viewed-img" 
+                             alt="${escapeHtml(title)}"
+                             style="max-width: 100%; max-height: 70vh; border-radius: 8px; cursor: zoom-in;" />
+                    </div>
+                </div>
+                <span class="close" onclick="closeModal()">&times;</span>
+            `;
+            
+            openModal(html);
+            
+            const img = document.getElementById('viewed-img');
+            const modal = document.getElementById('modal');
+            let scale = 1;
+            
+            if (img) {
+                // 3D эффект вращения
+                modal.onmousemove = (e) => {
+                    if (e.target === modal || modal.contains(e.target)) {
+                        const rect = modal.getBoundingClientRect();
+                        const x = (e.clientX - rect.left - rect.width / 2) / 25;
+                        const y = (e.clientY - rect.top - rect.height / 2) / 25;
+                        img.style.transform = `rotateY(${x}deg) rotateX(${-y}deg) scale(${scale})`;
+                    }
+                };
+                
+                modal.onmouseleave = () => {
+                    img.style.transform = `rotateY(0deg) rotateX(0deg) scale(${scale})`;
+                };
+
+                // Zoom при прокрутке колесика
+                modal.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    if (e.deltaY < 0) {
+                        scale = Math.min(scale + 0.1, 2.5);
+                    } else {
+                        scale = Math.max(scale - 0.1, 0.5);
+                    }
+                    img.style.transform = `rotateY(0deg) rotateX(0deg) scale(${scale})`;
+                }, { passive: false });
+            }
+        }
+
+        // ==================== СИНХРОНИЗАЦИЯ БАЛАНСА ====================
+        async function syncBalance() {
+            try {
+                const response = await fetch('/api/trade/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+                    }
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    const balanceEl = document.getElementById('user-balance');
+                    if (balanceEl) balanceEl.innerText = formatPrice(data.balance || 0);
+                    
+                    window.currentBalance = parseFloat(data.balance || 0);
+                    userBalance = parseFloat(data.balance || 0);
+                    
+                    const userDisplay = document.getElementById('user-display');
+                    if (userDisplay && sessionInfo) {
+                        userDisplay.textContent = `👤 ${sessionInfo.username} (${sessionInfo.role.toUpperCase()}) | ${formatPrice(data.balance || 0)} ₽`;
+                    }
+                }
+            } catch (err) {
+                console.error("Ошибка синхронизации баланса:", err);
+            }
+        }
+
+        // ==================== ЖИВОЙ СЧЕТЧИК НАКОПЛЕНИЙ ====================
+        function updatePictureIncome(pic, elementId) {
+            if (incomeTimers[elementId]) {
+                clearInterval(incomeTimers[elementId]);
+            }
+            
+            const timerId = setInterval(() => {
+                const now = new Date();
+                const lastHarvest = pic.lastHarvest ? new Date(pic.lastHarvest) : new Date();
+                const diffInMinutes = (now - lastHarvest) / (1000 * 60);
+                const accumulated = (parseFloat(pic.yieldRate || 0) * diffInMinutes).toFixed(2);
+                
+                const el = document.getElementById(elementId);
+                if (el) el.innerText = `Накоплено: ${formatPrice(accumulated)} ₽`;
+            }, 1000);
+            
+            incomeTimers[elementId] = timerId;
+        }
+        
+        function clearAllIncomeTimers() {
+            Object.values(incomeTimers).forEach(timerId => {
+                clearInterval(timerId);
+            });
+            incomeTimers = {};
+        }
+
+        // ==================== ИНИЦИАЛИЗАЦИЯ 3D ЭФФЕКТОВ ====================
+        function initTiltEffects() {
+            VanillaTilt.init(document.querySelectorAll('.picture-card'), {
+                max: 8,
+                speed: 400,
+                glare: true,
+                'max-glare': 0.3,
+                scale: 1.02,
+                perspective: 1000,
+                easing: "cubic-bezier(.03,.98,.52,.99)",
+                gyroscope: false,
+                transition: true,
+                reset: true,
+                reverse: true
+            });
+        }
+
+        // ==================== НОВЫЕ ФУНКЦИИ ДЛЯ ДОСТИЖЕНИЙ ====================
+
+        /**
+         * ПОЛУЧИТЬ ВСЕ ДОСТИЖЕНИЯ ПОЛЬЗОВАТЕЛЯ С ПРОГРЕССОМ
+         */
+        async function fetchUserAchievements() {
+            if (!sessionInfo || !sessionInfo.isAuthenticated) {
+                showError('Необходимо войти в систему');
+                return null;
+            }
+
+            try {
+                const response = await fetch('/api/achievements/user', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки достижений');
+                }
+
+                const data = await response.json();
+                achievementsData = data;
+                
+                // Обновляем счетчик достижений в шапке
+                if (data.earnedCount !== undefined) {
+                    document.getElementById('achievements-count').textContent = data.earnedCount;
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('Ошибка загрузки достижений:', error);
+                showError('Не удалось загрузить достижения');
+                return null;
+            }
+        }
+
+        /**
+         * ПОКАЗАТЬ МОДАЛЬНОЕ ОКНО С ДОСТИЖЕНИЯМИ (ПОЛНАЯ ВЕРСИЯ)
+         */
+        async function showAchievements() {
+            const data = await fetchUserAchievements();
+            if (!data) return;
+
+            // Формируем HTML для модального окна
+            let achievementsHtml = `
+                <div class="achievements-modal">
+                    <h2 class="achievements-title">🏆 МОИ ДОСТИЖЕНИЯ</h2>
+                    
+                    <!-- Общая статистика -->
+                    <div class="achievements-stats">
+                        <div class="stat-circle">
+                            <span class="stat-number">${data.earnedCount || 0}</span>
+                            <span class="stat-label">получено</span>
+                        </div>
+                        <div class="stat-circle">
+                            <span class="stat-number">${data.totalCount || 0}</span>
+                            <span class="stat-label">всего</span>
+                        </div>
+                        <div class="stat-circle">
+                            <span class="stat-number">${data.completionPercentage || 0}%</span>
+                            <span class="stat-label">выполнено</span>
+                        </div>
+                    </div>
+
+                    <!-- Общий прогресс-бар -->
+                    <div class="total-progress-container">
+                        <div class="total-progress-bar">
+                            <div class="total-progress-fill" style="width: ${data.completionPercentage || 0}%"></div>
+                        </div>
+                        <div class="total-progress-label">
+                            Прогресс: ${data.earnedCount || 0}/${data.totalCount || 0}
+                        </div>
+                    </div>
+
+                    <!-- Список достижений -->
+                    <div class="achievements-list">
+            `;
+
+            // Добавляем каждое достижение
+            (data.achievements || []).forEach(ach => {
+                const progressWidth = Math.min(ach.progressPercent, 100);
+                const unlockedClass = ach.unlocked ? 'achievement-unlocked' : 'achievement-locked';
+                const icon = ach.icon || '🏆';
+                
+                achievementsHtml += `
+                    <div class="achievement-item ${unlockedClass}">
+                        <div class="achievement-header">
+                            <div class="achievement-icon">${icon}</div>
+                            <div class="achievement-info">
+                                <div class="achievement-name-row">
+                                    <h3 class="achievement-name">${escapeHtml(ach.name)}</h3>
+                                    ${ach.unlocked ? '<span class="achievement-badge">✓ ПОЛУЧЕНО</span>' : ''}
+                                </div>
+                                <p class="achievement-description">${escapeHtml(ach.description || 'Нет описания')}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Условие достижения -->
+                        <div class="achievement-condition">
+                            <span class="condition-icon">${ach.conditionType === 'BALANCE' ? '💰' : '🖼️'}</span>
+                            <span class="condition-text">
+                                ${ach.conditionType === 'BALANCE' ? 'Накопить' : 'Собрать'} 
+                                <strong>${formatPrice(ach.targetValue)}</strong> 
+                                ${ach.conditionType === 'BALANCE' ? '₽' : 'картин'}
+                            </span>
+                        </div>
+                        
+                        <!-- Прогресс-бар -->
+                        <div class="achievement-progress">
+                            <div class="progress-label">
+                                <span>Прогресс: ${formatPrice(ach.currentProgress)} / ${formatPrice(ach.targetValue)}</span>
+                                <span class="progress-percent ${ach.unlocked ? 'completed' : ''}">
+                                    ${ach.progressPercent}%
+                                </span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" style="width: ${progressWidth}%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Дата получения (если есть) -->
+                        ${ach.earnedAt ? `
+                            <div class="achievement-date">
+                                Получено: ${new Date(ach.earnedAt).toLocaleDateString('ru-RU', {
+                                    day: 'numeric',
+                                    month: 'long',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                })}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+
+            achievementsHtml += `
+                    </div>
+                    
+                    <!-- Кнопки действий -->
+                    <div class="achievements-actions">
+                        <button class="btn achievements-all-btn" onclick="showAllAchievements()">📜 Все достижения</button>
+                        <button class="btn achievements-close-btn" onclick="closeModal()">✕ Закрыть</button>
+                    </div>
+                </div>
+            `;
+
+            openModal(achievementsHtml);
+        }
+
+        /**
+         * ПОКАЗАТЬ ВСЕ ДОСТИЖЕНИЯ В СИСТЕМЕ
+         */
+        async function showAllAchievements() {
+            try {
+                const response = await fetch('/api/achievements/all');
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки списка достижений');
+                }
+
+                const data = await response.json();
+                
+                let html = `
+                    <div class="achievements-modal">
+                        <h2 class="achievements-title">📜 ВСЕ ДОСТИЖЕНИЯ</h2>
+                        <p class="achievements-subtitle">Всего в игре: ${data.count} достижений</p>
+                        
+                        <div class="achievements-list">
+                `;
+
+                (data.achievements || []).forEach(ach => {
+                    const icon = ach.icon || '🏆';
+                    html += `
+                        <div class="achievement-item achievement-all">
+                            <div class="achievement-header">
+                                <div class="achievement-icon">${icon}</div>
+                                <div class="achievement-info">
+                                    <h3 class="achievement-name">${escapeHtml(ach.name)}</h3>
+                                    <p class="achievement-description">${escapeHtml(ach.description || 'Нет описания')}</p>
+                                    <div class="achievement-condition">
+                                        <span class="condition-icon">${ach.conditionType === 'BALANCE' ? '💰' : '🖼️'}</span>
+                                        <span class="condition-text">
+                                            Условие: ${ach.conditionType === 'BALANCE' ? 'Баланс' : 'Количество картин'} ≥ 
+                                            <strong>${formatPrice(ach.conditionValue)}</strong>
+                                            ${ach.conditionType === 'BALANCE' ? '₽' : ' шт.'}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                        
+                        <div class="achievements-actions">
+                            <button class="btn achievements-back-btn" onclick="showAchievements()">◀ Назад к моим</button>
+                            <button class="btn achievements-close-btn" onclick="closeModal()">✕ Закрыть</button>
+                        </div>
+                    </div>
+                `;
+                
+                openModal(html);
+                
+            } catch (error) {
+                console.error('Ошибка загрузки списка достижений:', error);
+                showError('Не удалось загрузить список достижений');
+            }
+        }
+
+        // ==================== ИГРОВЫЕ ФУНКЦИИ ====================
+        async function collectAllIncome() {
+            if (!sessionInfo || !sessionInfo.isAuthenticated) {
+                showError('Необходимо войти в систему');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/trade/harvest-all', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showSuccess(`Собрано ${formatPrice(data.totalEarned)} ₽!`);
+                    await syncBalance();
+                    loadPictures();
+                    // Обновляем достижения после сбора дохода
+                    fetchUserAchievements();
+                } else {
+                    showError(data.error || 'Ошибка при сборе дохода');
+                }
+            } catch (error) {
+                console.error('Ошибка при сборе дохода:', error);
+                showError('Ошибка связи с сервером');
+            }
+        }
+
+        async function buyPicture(pictureId) {
+            if (!sessionInfo || !sessionInfo.isAuthenticated) {
+                showError('Необходимо войти в систему');
+                return;
+            }
+
+            if (!confirm('Вы уверены, что хотите купить эту картину?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/trade/buy/${pictureId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showSuccess('Поздравляем с покупкой! Теперь она приносит вам доход.');
+                    await syncBalance();
+                    loadPictures();
+                    // Обновляем достижения после покупки
+                    fetchUserAchievements();
+                } else {
+                    showError(data.error || 'Ошибка при покупке');
+                }
+            } catch (error) {
+                console.error('Ошибка при покупке:', error);
+                showError('Ошибка связи с сервером');
+            }
+        }
+
+        async function sellPicture(pictureId, price) {
+            if (!sessionInfo || !sessionInfo.isAuthenticated) {
+                showError('Необходимо войти в систему');
+                return;
+            }
+
+            const sellPrice = prompt('Введите цену продажи:', price || '100');
+            if (!sellPrice || isNaN(sellPrice) || parseFloat(sellPrice) <= 0) {
+                showError('Неверная цена');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/trade/sell/${pictureId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+                    },
+                    body: JSON.stringify({ price: parseFloat(sellPrice) })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showSuccess('Картина выставлена на продажу!');
+                    loadPictures();
+                } else {
+                    showError(data.error || 'Ошибка при выставлении на продажу');
+                }
+            } catch (error) {
+                console.error('Ошибка при продаже:', error);
+                showError('Ошибка связи с сервером');
+            }
+        }
+
+        async function cancelSale(pictureId) {
+            try {
+                const response = await fetch(`/api/trade/cancel-sale/${pictureId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showSuccess('Картина снята с продажи');
+                    loadPictures();
+                } else {
+                    showError(data.error || 'Ошибка при снятии с продажи');
+                }
+            } catch (error) {
+                console.error('Ошибка при снятии с продажи:', error);
+                showError('Ошибка связи с сервером');
+            }
+        }
+
+        async function harvestIncome(pictureId) {
+            try {
+                const response = await fetch(`/api/trade/harvest/${pictureId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showSuccess(`Собрано ${formatPrice(data.earned)} ₽!`);
+                    await syncBalance();
+                    loadPictures();
+                    // Обновляем достижения после сбора дохода
+                    fetchUserAchievements();
+                } else {
+                    showError(data.error || 'Ошибка при сборе дохода');
+                }
+            } catch (error) {
+                console.error('Ошибка при сборе дохода:', error);
+                showError('Ошибка связи с сервером');
+            }
+        }
+
+        async function getUserTradeStats() {
+            try {
+                const response = await fetch('/api/trade/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const html = `
+                        <h2 class="modal-title">📊 Статистика торговли</h2>
+                        <div class="stats-container">
+                            <div class="stat-item">
+                                <span class="value">${formatPrice(data.totalEarned)}</span>
+                                <span class="label">💰 Общий заработок</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="value">${data.picturesCount}</span>
+                                <span class="label">🖼️ В коллекции</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="value">${formatPrice(data.incomePerMinute)}</span>
+                                <span class="label">⚡ Доход/мин</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="value">${data.onSaleCount}</span>
+                                <span class="label">🏷️ На продаже</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="value">${formatPrice(data.availableIncome)}</span>
+                                <span class="label">💎 Доступно к сбору</span>
+                            </div>
+                        </div>
+                        <span class="close" onclick="closeModal()">&times;</span>
+                    `;
+                    openModal(html);
+                }
+            } catch (error) {
+                console.error('Ошибка получения статистики:', error);
+            }
+        }
+
+        // ==================== ЛИДЕРБОРД ====================
+        async function showLeaderboard() {
+            try {
+                let response = await fetch('/api/stats/leaderboard');
+                
+                if (response.status === 404) {
+                    response = await fetch('/api/leaderboard');
+                }
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки лидерборда');
+                }
+                
+                const data = await response.json();
+                
+                const richest = data.richest || data.byWealth || [];
+                const collectors = data.collectors || data.byCollection || [];
+                const earners = data.earners || data.byIncome || [];
+                
+                const html = `
+                    <h2 class="modal-title">🏆 ЛИДЕРБОРД</h2>
+                    <div class="leaderboard-grid">
+                        <div class="leaderboard-column">
+                            <h3>💰 По богатству</h3>
+                            ${richest.length > 0 ? richest.map((user, index) => `
+                                <div class="leaderboard-item">
+                                    <span>${index === 0 ? '👑' : index + 1}. ${escapeHtml(user.username)}</span>
+                                    <span class="wealth-value">${formatPrice(user.balance || user.value || 0)} ₽</span>
+                                </div>
+                            `).join('') : '<p class="no-data">Нет данных</p>'}
+                        </div>
+                        <div class="leaderboard-column">
+                            <h3>🖼️ По коллекции</h3>
+                            ${collectors.length > 0 ? collectors.map((user, index) => `
+                                <div class="leaderboard-item">
+                                    <span>${index === 0 ? '👑' : index + 1}. ${escapeHtml(user.username)}</span>
+                                    <span class="collection-value">${user.picsCount || user.value || 0} картин</span>
+                                </div>
+                            `).join('') : '<p class="no-data">Нет данных</p>'}
+                        </div>
+                        <div class="leaderboard-column">
+                            <h3>⚡ По доходу/мин</h3>
+                            ${earners.length > 0 ? earners.map((user, index) => `
+                                <div class="leaderboard-item">
+                                    <span>${index === 0 ? '👑' : index + 1}. ${escapeHtml(user.username)}</span>
+                                    <span class="income-value">${formatPrice(user.totalYield || user.value || 0)} ₽/мин</span>
+                                </div>
+                            `).join('') : '<p class="no-data">Нет данных</p>'}
+                        </div>
+                    </div>
+                    <span class="close" onclick="closeModal()">&times;</span>
+                `;
+                
+                openModal(html);
+            } catch (error) {
+                console.error('Ошибка загрузки лидерборда:', error);
+                showError('Не удалось загрузить лидерборд');
+            }
+        }
+
+        // ==================== АУТЕНТИФИКАЦИЯ ====================
+        async function fetchSession() {
+            try {
+                const response = await fetch('/api/auth/session');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.isAuthenticated && data.balance !== undefined) {
+                        document.getElementById('user-balance').textContent = formatPrice(data.balance);
+                    }
+                    return data;
+                }
+                return { isAuthenticated: false, userId: null, role: 'guest' };
+            } catch (error) {
+                console.error('Ошибка при получении данных сессии:', error);
+                return { isAuthenticated: false, userId: null, role: 'guest' };
+            }
+        }
+
+        async function checkLoginStatus() {
+            if (!sessionInfo) {
+                sessionInfo = await fetchSession();
+            }
+            
+            if (sessionInfo && sessionInfo.isAuthenticated) {
+                currentUser = sessionInfo.username; 
+                currentRole = sessionInfo.role; 
+                userBalance = sessionInfo.balance || 0;
+                updateUIForUser(sessionInfo);
+                // Загружаем достижения пользователя
+                fetchUserAchievements();
+            } else {
+                updateUIForGuest();
+            }
+        }
+        
+        function updateUIForUser(session) {
+            document.getElementById('login-btn').style.display = 'none';
+            document.getElementById('register-btn').style.display = 'none';
+            document.getElementById('logout-btn').style.display = 'block';
+            document.getElementById('achievements-btn').style.display = 'block'; // КНОПКА ДОСТИЖЕНИЙ
+            document.getElementById('add-picture-btn').style.display = 'block';
+            document.getElementById('trade-stats-btn').style.display = 'block';
+            document.getElementById('leaderboard-btn').style.display = 'block';
+            
+            const userDisplay = document.getElementById('user-display');
+            userDisplay.style.display = 'block';
+            userDisplay.textContent = `👤 ${session.username} (${session.role.toUpperCase()}) | ${formatPrice(session.balance || 0)} ₽`;
+            
+            syncBalance();
+        }
+
+        function updateUIForGuest() {
+            document.getElementById('login-btn').style.display = 'block';
+            document.getElementById('register-btn').style.display = 'block';
+            document.getElementById('logout-btn').style.display = 'none';
+            document.getElementById('achievements-btn').style.display = 'none'; // КНОПКА ДОСТИЖЕНИЙ СКРЫТА
+            document.getElementById('add-picture-btn').style.display = 'none';
+            document.getElementById('trade-stats-btn').style.display = 'none';
+            document.getElementById('leaderboard-btn').style.display = 'none';
+            
+            const userDisplay = document.getElementById('user-display');
+            userDisplay.style.display = 'none';
+            userDisplay.textContent = '';
+            document.getElementById('user-balance').textContent = '0.00';
+            document.getElementById('achievements-count').textContent = '0';
+            
+            clearAllIncomeTimers();
+        }
+        
+        function updateUIForLoginState() {
+            if (sessionInfo) {
+                if (sessionInfo.isAuthenticated) {
+                    updateUIForUser(sessionInfo);
+                } else {
+                    updateUIForGuest();
+                }
+            }
+        }
+
+        async function handleAuth(event, endpoint) {
+            event.preventDefault();
+            const form = event.target;
+            const username = form.username.value;
+            const password = form.password.value;
+            const role = form.role ? form.role.value : undefined;
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, role })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.token) {
+                        localStorage.setItem('token', data.token);
+                    }
+                    showSuccess(data.message);
+                    closeModal();
+                    sessionInfo = null;
+                    await checkLoginStatus();
+                    await syncBalance();
+                    loadPictures();
+                    fetchUserAchievements();
+                } else {
+                    showError(`Ошибка: ${data.error || 'Неизвестная ошибка'}`);
+                }
+            } catch (error) {
+                console.error('Ошибка аутентификации:', error);
+                showError('Ошибка связи с сервером.');
+            }
+        }
+
+        // ==================== УМНАЯ ФОРМА ДОБАВЛЕНИЯ ====================
+        function setupSmartFormLogic() {
+            const urlInput = document.getElementById('url-input');
+            const previewSection = document.getElementById('preview-section');
+            const previewPic = document.getElementById('preview-pic');
+            const focusSlider = document.getElementById('focus-slider');
+            const priceSlider = document.getElementById('price-slider');
+            const priceDisplay = document.getElementById('price-display');
+            const sizeBadge = document.getElementById('size-badge');
+            const hiddenSizeInput = document.getElementById('hidden-size-category');
+            const dropZone = document.getElementById('drop-zone');
+
+            // Функция для обработки изображения
+            const handleImageInput = (value) => {
+                if (!value || value.trim() === '') {
+                    previewSection.style.display = 'none';
+                    return;
+                }
+
+                if (value.startsWith('http') || value.startsWith('https') || value.startsWith('data:image')) {
+                    const img = new Image();
+                    
+                    img.onload = function() {
+                        previewSection.style.display = 'block';
+                        previewPic.style.backgroundImage = `url('${value}')`;
+                        
+                        // Определяем категорию размера
+                        const totalPixels = this.width * this.height;
+                        let category = "Стандарт";
+                        
+                        if (totalPixels < 250000) {
+                            category = "Миниатюра";
+                        } else if (totalPixels > 2000000) {
+                            category = "Монументальное полотно";
+                        } else if (this.width > 1000 || this.height > 1000) {
+                            category = "Большой формат";
+                        }
+                        
+                        sizeBadge.innerText = `Размер: ${this.width}×${this.height} (${category})`;
+                        hiddenSizeInput.value = category;
+                        
+                        if (focusSlider) {
+                            focusSlider.value = 50;
+                            previewPic.style.backgroundPositionY = '50%';
+                        }
+                    };
+                    
+                    img.onerror = function() {
+                        previewSection.style.display = 'none';
+                    };
+                    
+                    img.src = value;
+                } else {
+                    previewSection.style.display = 'none';
+                }
+            };
+
+            // DRAG-AND-DROP
+            if (dropZone) {
+                dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('active');
+                });
+
+                dropZone.addEventListener('dragleave', () => {
+                    dropZone.classList.remove('active');
+                });
+
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('active');
+                    
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                            const base64Data = event.target.result;
+                            urlInput.value = base64Data;
+                            handleImageInput(base64Data);
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        showError('Пожалуйста, перетащите изображение');
+                    }
+                });
+            }
+
+            // Обработчик ввода URL
+            if (urlInput) {
+                urlInput.addEventListener('input', () => {
+                    handleImageInput(urlInput.value.trim());
+                });
+            }
+
+            // Ползунок фокуса
+            if (focusSlider && previewPic) {
+                focusSlider.addEventListener('input', () => {
+                    previewPic.style.backgroundPositionY = `${focusSlider.value}%`;
+                });
+            }
+
+            // Ползунок цены
+            if (priceSlider && priceDisplay) {
+                priceSlider.addEventListener('input', () => {
+                    priceDisplay.innerText = Number(priceSlider.value).toLocaleString('ru-RU');
+                });
+            }
+        }
+
+        // ==================== КАРТИНЫ ====================
+        async function loadPictures() {
+            try {
+                clearAllIncomeTimers();
+                
+                sessionInfo = await fetchSession(); 
+                
+                const picturesContainer = document.getElementById('pictures-container');
+                picturesContainer.innerHTML = '<h2 style="grid-column: 1/-1; text-align: center;">Загрузка картин...</h2>';
+
+                const response = await fetch('/api/pictures?size=1000');
+                if (!response.ok) {
+                    throw new Error('Ошибка при загрузке данных о картинах.');
+                }
+
+                const result = await response.json();
+                const pictures = result.items || result;
+                
+                document.getElementById('picture-count').textContent = pictures.length;
+                
+                const onSaleCount = pictures.filter(p => p.onSale).length;
+                const myPictures = pictures.filter(p => p.userId === sessionInfo?.userId);
+                const incomePerMinute = myPictures.reduce((sum, p) => sum + (parseFloat(p.yieldRate) || 0), 0);
+                
+                document.getElementById('on-sale-count').textContent = onSaleCount;
+                document.getElementById('income-per-minute').textContent = formatPrice(incomePerMinute);
+                
+                if (pictures.length === 0) {
+                    picturesContainer.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Пока нет картин в галерее.</p>';
+                } else {
+                    picturesContainer.innerHTML = '';
+                    pictures.forEach(picture => {
+                        picturesContainer.appendChild(displayPicture(picture)); 
+                    });
+                    
+                    setTimeout(() => {
+                        initTiltEffects();
+                    }, 100);
+                }
+
+                updateUIForLoginState(); 
+                
+            } catch (error) {
+                console.error('❌ Ошибка загрузки картин:', error);
+                const picturesContainer = document.getElementById('pictures-container');
+                picturesContainer.innerHTML = '<p class="error" style="grid-column: 1/-1; text-align: center;">Ошибка загрузки данных.</p>';
+                updateUIForLoginState(); 
+            }
+        }
+
+        function displayPicture(picture) {
+            const currentUserId = sessionInfo ? sessionInfo.userId : null;
+            const isOwner = currentUserId && picture.userId && currentUserId == picture.userId;
+            const isOnSale = picture.onSale === true;
+            
+            const cardDiv = document.createElement('div');
+            cardDiv.classList.add('picture-card');
+            cardDiv.setAttribute('data-id', picture.id);
+            cardDiv.setAttribute('data-tilt', '');
+
+            const yieldRate = parseFloat(picture.yieldRate || 0);
+            const yieldBadge = yieldRate > 0 ? `<span class="yield-badge">⚡ ${yieldRate.toFixed(2)}/мин</span>` : '';
+            
+            const accumulatedIncomeId = `accumulated-income-${picture.id}`;
+            const accumulatedIncomeHtml = isOwner && !isOnSale ? 
+                `<div class="accumulated-income" id="${accumulatedIncomeId}">Накоплено: 0.00 ₽</div>` : '';
+
+            cardDiv.innerHTML = `
+                <div class="picture-image-container" onclick="openFullImage('${escapeHtml(picture.imageUrl)}', '${escapeHtml(picture.title)}')">
+                    <img src="${escapeHtml(picture.imageUrl)}" 
+                         alt="${escapeHtml(picture.title)}">
+                </div>
+                ${isOwner ? '<span class="owner-badge">ВАША</span>' : ''}
+                <div class="picture-info">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <h2>${escapeHtml(picture.title)}</h2>
+                        ${yieldBadge}
+                    </div>
+                    <p><strong>Художник:</strong> ${escapeHtml(picture.artist || 'Неизвестен')}</p>
+                    <p><strong>Год:</strong> ${picture.year || 'не указан'}</p>
+                    <p><strong>Стиль:</strong> ${escapeHtml(picture.style || 'Классика')}</p>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0;">
+                        <div class="price">${formatPrice(picture.price)} ₽</div>
+                        <div class="owner-name">${escapeHtml(picture.owner || 'Система')}</div>
+                    </div>
+                    
+                    ${accumulatedIncomeHtml}
+                    
+                    ${isOwner ? `
+                        <div class="game-buttons">
+                            ${!isOnSale ? `
+                                <button class="btn-sell" onclick="event.stopPropagation(); sellPicture(${picture.id}, ${picture.price})">
+                                    🏛️ Выставить
+                                </button>
+                                <button class="btn-green" onclick="event.stopPropagation(); harvestIncome(${picture.id})">
+                                    💎 Собрать
+                                </button>
+                            ` : `
+                                <button class="btn" style="flex: 1;" onclick="event.stopPropagation(); cancelSale(${picture.id})">
+                                    ❌ Снять с продажи
+                                </button>
+                            `}
+                        </div>
+                    ` : `
+                        <div class="game-buttons">
+                            ${isOnSale ? `
+                                <button class="btn-buy" onclick="event.stopPropagation(); buyPicture(${picture.id})">
+                                    🛒 Купить за ${formatPrice(picture.price)} ₽
+                                </button>
+                            ` : `
+                                <button class="btn-buy" disabled>
+                                    ❌ Не продается
+                                </button>
+                            `}
+                        </div>
+                    `}
+                    
+                    ${(isOwner || sessionInfo?.role === 'admin') ? `
+                        <button class="delete-btn" onclick="event.stopPropagation(); deletePicture(${picture.id})">
+                            🗑️ Удалить
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+
+            if (isOwner && !isOnSale && picture.yieldRate > 0) {
+                updatePictureIncome(picture, accumulatedIncomeId);
+            }
+
+            return cardDiv;
+        }
+
+        async function deletePicture(pictureId) {
+            if (!confirm('Вы уверены, что хотите удалить эту картину?')) return;
+
+            try {
+                const response = await fetch(`/api/pictures/${pictureId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+                    }
+                });
+                
+                if (response.ok) {
+                    showSuccess('Картина успешно удалена.');
+                    loadPictures(); 
+                } else if (response.status === 403) {
+                    showError('Недостаточно прав!');
+                } else {
+                    const errorData = await response.json().catch(() => ({ error: response.statusText }));
+                    showError(`Ошибка удаления: ${errorData.error || response.statusText}`);
+                }
+            } catch (error) {
+                console.error('Ошибка при удалении:', error);
+                showError('Ошибка связи с сервером при удалении.');
+            }
+        }
+
+        // ==================== ОБРАБОТКА ДОБАВЛЕНИЯ КАРТИНЫ ====================
+        async function handleAddPicture(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            const pictureData = {
+                title: form.title.value,
+                artist: form.artist.value || 'Неизвестный художник',
+                year: form.year?.value ? parseInt(form.year.value) : null,
+                description: form.description.value || '',
+                imageUrl: form.imageUrl.value,
+                style: form.style?.value || form.era.options[form.era.selectedIndex].text,
+                era: form.era.value,
+                price: parseFloat(form.price.value),
+                sizeCategory: document.getElementById('hidden-size-category')?.value || 'Стандарт',
+                focusY: parseInt(document.getElementById('focus-slider')?.value || '50'),
+                yieldRate: parseFloat(form.yieldRate?.value) || 10.00
+            };
+
+            console.log('📤 Отправка данных на сервер:', pictureData);
+
+            try {
+                const response = await fetch('/api/pictures', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+                    },
+                    body: JSON.stringify(pictureData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showSuccess(`Картина "${pictureData.title}" успешно добавлена!`);
+                    closeModal();
+                    loadPictures();
+                    await syncBalance();
+                } else if (response.status === 401) {
+                    showError('Вы не авторизованы для добавления картин.');
+                } else {
+                    showError(`Ошибка добавления: ${data.error || 'Неизвестная ошибка'}`);
+                }
+            } catch (error) {
+                console.error('Ошибка добавления картины:', error);
+                showError('Ошибка связи с сервером при добавлении картины.');
+            }
+        }
+
+        // ==================== НАСТРОЙКА ОБРАБОТЧИКОВ СОБЫТИЙ ====================
+        function setupEventListeners() {
+            document.getElementById('login-btn').addEventListener('click', () => {
+                const html = `
+                    <h2 class="modal-title">🔐 Вход</h2>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label>Логин:</label>
+                            <input type="text" name="username" required placeholder="Введите логин">
+                        </div>
+                        <div class="form-group">
+                            <label>Пароль:</label>
+                            <input type="password" name="password" required placeholder="Введите пароль">
+                        </div>
+                        <button type="submit" class="btn btn-green" style="width: 100%;">Войти</button>
+                    </form>
+                    <span class="close" onclick="closeModal()">&times;</span>
+                `;
+                openModal(html);
+                document.getElementById('login-form').addEventListener('submit', (e) => handleAuth(e, '/api/auth/login'));
+            });
+
+            document.getElementById('register-btn').addEventListener('click', () => {
+                const html = `
+                    <h2 class="modal-title">📝 Регистрация</h2>
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label>Логин:</label>
+                            <input type="text" name="username" required placeholder="Придумайте логин">
+                        </div>
+                        <div class="form-group">
+                            <label>Пароль:</label>
+                            <input type="password" name="password" required placeholder="Придумайте пароль">
+                        </div>
+                        <input type="hidden" name="role" value="user">
+                        <button type="submit" class="btn btn-green" style="width: 100%;">Зарегистрироваться</button>
+                    </form>
+                    <span class="close" onclick="closeModal()">&times;</span>
+                `;
+                openModal(html);
+                document.getElementById('register-form').addEventListener('submit', (e) => handleAuth(e, '/api/auth/register'));
+            });
+
+            document.getElementById('logout-btn').addEventListener('click', async () => {
+                try {
+                    const response = await fetch('/api/auth/logout', { method: 'POST' });
+                    const data = await response.json();
+                    if (response.ok) {
+                        localStorage.removeItem('token');
+                        showSuccess(data.message);
+                        sessionInfo = null;
+                        currentUser = null;
+                        loadPictures(); 
+                        updateUIForGuest(); 
+                    } else {
+                        showError(data.error || 'Ошибка выхода');
+                    }
+                } catch (error) {
+                    console.error('Ошибка выхода:', error);
+                    showError('Ошибка связи с сервером при выходе.');
+                }
+            });
+
+            // 🏆 НОВЫЙ ОБРАБОТЧИК ДЛЯ КНОПКИ ДОСТИЖЕНИЙ
+            document.getElementById('achievements-btn').addEventListener('click', showAchievements);
+            document.getElementById('leaderboard-btn').addEventListener('click', showLeaderboard);
+
+            document.getElementById('add-picture-btn').addEventListener('click', () => {
+                const html = `
+                    <form id="add-picture-form" class="add-picture-form">
+                        <h2 class="modal-title">🎨 Новый шедевр</h2>
+                        
+                        <div class="form-group">
+                            <label>Загрузите изображение:</label>
+                            <div id="drop-zone" class="drop-zone">
+                                Перетащите файл сюда или вставьте ссылку
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Ссылка на изображение:</label>
+                            <input type="url" name="imageUrl" id="url-input" placeholder="https://... или data:image..." required>
+                        </div>
+
+                        <div id="preview-section" class="preview-card-container">
+                            <p class="preview-title">Предпросмотр</p>
+                            <div class="focus-preview-box">
+                                <div id="preview-pic" class="focus-preview-img"></div>
+                            </div>
+                            <span id="size-badge" class="size-info-badge"></span>
+                            
+                            <label style="margin-top:10px;">Настройка фокуса:</label>
+                            <input type="range" name="focusY" id="focus-slider" min="0" max="100" value="50">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Название:</label>
+                            <input type="text" name="title" required placeholder="Введите название">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Автор:</label>
+                            <input type="text" name="artist" placeholder="Оставьте пустым, если неизвестен">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Эпоха:</label>
+                            <select name="era" id="era-select">
+                                <option value="Античность">🏛️ Античность</option>
+                                <option value="Средневековье">⛪ Средневековье</option>
+                                <option value="Ренессанс">🎨 Ренессанс</option>
+                                <option value="Барокко">🏰 Барокко</option>
+                                <option value="Классицизм">🏛️ Классицизм</option>
+                                <option value="Романтизм">🌅 Романтизм</option>
+                                <option value="Реализм">👨‍🌾 Реализм</option>
+                                <option value="Импрессионизм">🌻 Импрессионизм</option>
+                                <option value="Современность" selected>🏙️ Современность</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Год:</label>
+                            <input type="number" name="year" placeholder="Например: 1503">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Стиль:</label>
+                            <input type="text" name="style" placeholder="Например: Итальянский Ренессанс">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Цена: <span id="price-display">5 000</span> ₽</label>
+                            <input type="range" name="price" id="price-slider" min="100" max="1000000" step="100" value="5000">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Доходность в минуту:</label>
+                            <input type="number" name="yieldRate" step="0.01" min="0" value="10.00" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Описание:</label>
+                            <textarea name="description" rows="3" placeholder="Краткое описание..."></textarea>
+                        </div>
+
+                        <input type="hidden" name="sizeCategory" id="hidden-size-category" value="Стандарт">
+
+                        <button type="submit" class="btn btn-green" style="width: 100%;">✨ Выставить в галерею</button>
+                    </form>
+                    <span class="close" onclick="closeModal()">&times;</span>
+                `;
+                openModal(html);
+                
+                setTimeout(() => {
+                    setupSmartFormLogic();
+                }, 100);
+                
+                document.getElementById('add-picture-form').addEventListener('submit', handleAddPicture);
+            });
+
+            document.getElementById('trade-stats-btn').addEventListener('click', getUserTradeStats);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1205 @@
+openapi: 3.0.0
+info:
+  title: Art Gallery Trade API
+  version: 2.0.0
+  description: |
+    Полная документация API галереи искусств с системой торговли, достижений и пассивного дохода.
+    
+    ## Основные возможности:
+    * 🎨 Управление картинами (создание, просмотр, обновление, удаление)
+    * 💰 Торговля (покупка, продажа, сбор пассивного дохода)
+    * 🏆 Система достижений и прогресс игроков
+    * 📊 Статистика и лидерборды
+    * 👑 Админ-панель для управления пользователями
+
+servers:
+  - url: http://localhost:6868
+    description: Локальный сервер разработки
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: connect.sid
+      description: Сессионная кука, автоматически устанавливается при входе
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        username:
+          type: string
+          example: "AnnaNovice"
+        role:
+          type: string
+          enum: [user, admin]
+          example: "user"
+        email:
+          type: string
+          example: "anna@mail.ru"
+        balance:
+          type: number
+          format: float
+          example: 2500.00
+        createdAt:
+          type: string
+          format: date-time
+
+    Picture:
+      type: object
+      required: [title, imageUrl, price]
+      properties:
+        id:
+          type: integer
+          example: 42
+        title:
+          type: string
+          example: "Звездная ночь"
+        artist:
+          type: string
+          example: "Vincent van Gogh"
+        year:
+          type: integer
+          example: 1889
+        price:
+          type: number
+          format: float
+          example: 150000.00
+        imageUrl:
+          type: string
+          example: "https://images.unsplash.com/photo-..."
+        style:
+          type: string
+          example: "Постимпрессионизм"
+        era:
+          type: string
+          example: "Постимпрессионизм"
+        sizeCategory:
+          type: string
+          enum: [Стандарт, Большой формат, Миниатюра, Монументальное полотно]
+          example: "Стандарт"
+        focusY:
+          type: integer
+          minimum: 0
+          maximum: 100
+          example: 50
+        description:
+          type: string
+          example: "Знаменитая картина Ван Гога"
+        owner:
+          type: string
+          example: "MariaLegend"
+        yieldRate:
+          type: number
+          format: float
+          example: 45.50
+        onSale:
+          type: boolean
+          example: false
+        userId:
+          type: integer
+          example: 7
+        lastHarvest:
+          type: string
+          format: date-time
+        totalEarned:
+          type: number
+          format: float
+          example: 12500.00
+        timesSold:
+          type: integer
+          example: 2
+
+    Achievement:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Начинающий коллекционер"
+        description:
+          type: string
+          example: "Купить первую картину"
+        conditionType:
+          type: string
+          enum: [BALANCE, PICS_COUNT]
+          example: "PICS_COUNT"
+        conditionValue:
+          type: number
+          example: 1
+        icon:
+          type: string
+          example: "🖼️"
+
+    UserAchievement:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        conditionType:
+          type: string
+        unlocked:
+          type: boolean
+        currentProgress:
+          type: number
+        targetValue:
+          type: number
+        progressPercent:
+          type: integer
+        earnedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    TradeStats:
+      type: object
+      properties:
+        userId:
+          type: integer
+        balance:
+          type: number
+        picturesCount:
+          type: integer
+        onSaleCount:
+          type: integer
+        incomePerMinute:
+          type: number
+        totalEarned:
+          type: number
+        totalValue:
+          type: number
+        availableIncome:
+          type: number
+        username:
+          type: string
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        username:
+          type: string
+        value:
+          type: number
+
+    LeaderboardResponse:
+      type: object
+      properties:
+        richest:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaderboardEntry'
+        collectors:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaderboardEntry'
+        earners:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaderboardEntry'
+
+    GoodsGroup:
+      type: object
+      required: [name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          example: "Импрессионизм"
+        description:
+          type: string
+          example: "Картины эпохи импрессионизма"
+        baseGoodsGroup:
+          type: integer
+          nullable: true
+          example: null
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+
+    PaginatedResponse:
+      type: object
+      properties:
+        totalItems:
+          type: integer
+        items:
+          type: array
+        totalPages:
+          type: integer
+        currentPage:
+          type: integer
+        pageSize:
+          type: integer
+
+paths:
+  # ==================== АУТЕНТИФИКАЦИЯ ====================
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Регистрация нового пользователя
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                  minLength: 3
+                  maxLength: 30
+                  example: "NewUser"
+                password:
+                  type: string
+                  minLength: 6
+                  example: "password123"
+                email:
+                  type: string
+                  format: email
+                  example: "user@mail.ru"
+      responses:
+        201:
+          description: Пользователь успешно создан
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  username:
+                    type: string
+                  role:
+                    type: string
+        400:
+          description: Неверные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        409:
+          description: Пользователь с таким именем уже существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Вход в систему (создание сессии)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                  example: "MariaLegend"
+                password:
+                  type: string
+                  example: "password123"
+      responses:
+        200:
+          description: Успешный вход
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  username:
+                    type: string
+                  role:
+                    type: string
+                  email:
+                    type: string
+        401:
+          description: Неверный логин или пароль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Выход из системы (удаление сессии)
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description: Сессия успешно закрыта
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Выход выполнен успешно"
+
+  /api/auth/session:
+    get:
+      tags: [Auth]
+      summary: Проверить текущую сессию
+      responses:
+        200:
+          description: Информация о текущей сессии
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  isAuthenticated:
+                    type: boolean
+                  userId:
+                    type: integer
+                    nullable: true
+                  username:
+                    type: string
+                    nullable: true
+                  role:
+                    type: string
+                    nullable: true
+                  balance:
+                    type: number
+                    nullable: true
+
+  # ==================== КАРТИНЫ ====================
+  /api/pictures:
+    get:
+      tags: [Pictures]
+      summary: Получить все картины с пагинацией
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: Номер страницы (начиная с 0)
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+          description: Количество картин на странице
+        - name: title
+          in: query
+          schema:
+            type: string
+          description: Поиск по названию
+        - name: era
+          in: query
+          schema:
+            type: string
+          description: Фильтр по эпохе
+        - name: sizeCategory
+          in: query
+          schema:
+            type: string
+            enum: [Стандарт, Большой формат, Миниатюра, Монументальное полотно]
+          description: Фильтр по категории размера
+      responses:
+        200:
+          description: Список картин
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponse'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Picture'
+        500:
+          description: Ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags: [Pictures]
+      summary: Добавить новую картину
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, imageUrl, price]
+              properties:
+                title:
+                  type: string
+                  example: "Моя картина"
+                artist:
+                  type: string
+                  example: "Неизвестный художник"
+                year:
+                  type: integer
+                  example: 2024
+                imageUrl:
+                  type: string
+                  example: "https://example.com/image.jpg"
+                price:
+                  type: number
+                  example: 5000
+                style:
+                  type: string
+                  example: "Современность"
+                era:
+                  type: string
+                  example: "Современность"
+                sizeCategory:
+                  type: string
+                  example: "Стандарт"
+                focusY:
+                  type: integer
+                  default: 50
+                yieldRate:
+                  type: number
+                  default: 10
+                description:
+                  type: string
+      responses:
+        201:
+          description: Картина успешно создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Picture'
+        401:
+          description: Требуется авторизация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/pictures/{id}:
+    get:
+      tags: [Pictures]
+      summary: Получить картину по ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Данные картины
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Picture'
+        404:
+          description: Картина не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags: [Pictures]
+      summary: Обновить картину (только владелец или админ)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                artist:
+                  type: string
+                year:
+                  type: integer
+                price:
+                  type: number
+                style:
+                  type: string
+                era:
+                  type: string
+                sizeCategory:
+                  type: string
+                focusY:
+                  type: integer
+                yieldRate:
+                  type: number
+                description:
+                  type: string
+                onSale:
+                  type: boolean
+      responses:
+        200:
+          description: Картина обновлена
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  picture:
+                    $ref: '#/components/schemas/Picture'
+        403:
+          description: Недостаточно прав
+        404:
+          description: Картина не найдена
+
+    delete:
+      tags: [Pictures]
+      summary: Удалить картину (только владелец или админ)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Картина удалена
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        403:
+          description: Недостаточно прав
+        404:
+          description: Картина не найдена
+
+  /api/pictures/price-raw:
+    get:
+      tags: [Pictures]
+      summary: Найти картины дороже указанной цены (RAW SQL)
+      parameters:
+        - name: minPrice
+          in: query
+          required: true
+          schema:
+            type: number
+          description: Минимальная цена
+      responses:
+        200:
+          description: Список отфильтрованных картин
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Picture'
+
+  # ==================== ТОРГОВЛЯ ====================
+  /api/trade/buy/{id}:
+    post:
+      tags: [Trade]
+      summary: Купить картину
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Покупка совершена успешно
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  pictureId:
+                    type: integer
+                  newBalance:
+                    type: number
+                  seller:
+                    type: string
+                  price:
+                    type: number
+        400:
+          description: Ошибка при покупке (недостаточно средств, не продается и т.д.)
+        401:
+          description: Требуется авторизация
+        404:
+          description: Картина или пользователь не найдены
+
+  /api/trade/harvest/{id}:
+    post:
+      tags: [Trade]
+      summary: Собрать доход с конкретной картины
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Доход успешно собран
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  earned:
+                    type: number
+                  newBalance:
+                    type: number
+                  pictureTitle:
+                    type: string
+                  message:
+                    type: string
+        400:
+          description: Нечего собирать
+        403:
+          description: Не ваша картина
+        401:
+          description: Требуется авторизация
+
+  /api/trade/harvest-all:
+    post:
+      tags: [Trade]
+      summary: Собрать доход со всех своих картин
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description: Доход успешно собран
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalEarned:
+                    type: number
+                  newBalance:
+                    type: number
+                  picturesCount:
+                    type: integer
+                  message:
+                    type: string
+        400:
+          description: Нечего собирать
+        401:
+          description: Требуется авторизация
+
+  /api/trade/sell/{id}:
+    put:
+      tags: [Trade]
+      summary: Выставить картину на продажу
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                price:
+                  type: number
+                  description: Цена продажи (если не указана, используется текущая)
+      responses:
+        200:
+          description: Картина выставлена на продажу
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  onSale:
+                    type: boolean
+                  price:
+                    type: number
+        403:
+          description: Не ваша картина
+        404:
+          description: Картина не найдена
+
+  /api/trade/cancel-sale/{id}:
+    put:
+      tags: [Trade]
+      summary: Снять картину с продажи
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Картина снята с продажи
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  onSale:
+                    type: boolean
+        400:
+          description: Картина уже не продается
+        403:
+          description: Не ваша картина
+        404:
+          description: Картина не найдена
+
+  /api/trade/marketplace:
+    get:
+      tags: [Trade]
+      summary: Получить все картины на продаже
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description: Список картин на продаже
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Picture'
+
+  /api/trade/stats:
+    get:
+      tags: [Trade]
+      summary: Получить статистику торговли пользователя
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description: Статистика пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TradeStats'
+        401:
+          description: Требуется авторизация
+        404:
+          description: Пользователь не найден
+
+  # ==================== ДОСТИЖЕНИЯ ====================
+  /api/achievements/all:
+    get:
+      tags: [Achievements]
+      summary: Получить список всех достижений в системе
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description: Список достижений
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  achievements:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Achievement'
+        401:
+          description: Требуется авторизация
+
+  /api/achievements/user:
+    get:
+      tags: [Achievements]
+      summary: Получить прогресс пользователя по достижениям
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description: Прогресс пользователя
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  earnedCount:
+                    type: integer
+                  totalCount:
+                    type: integer
+                  completionPercentage:
+                    type: integer
+                  achievements:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UserAchievement'
+        401:
+          description: Требуется авторизация
+
+  /api/achievements/progress:
+    get:
+      tags: [Achievements]
+      summary: Получить детальный прогресс пользователя
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description: Детальный прогресс
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  earnedCount:
+                    type: integer
+                  totalCount:
+                    type: integer
+                  progress:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        current:
+                          type: number
+                        target:
+                          type: number
+                        progress:
+                          type: integer
+                        earned:
+                          type: boolean
+
+  # ==================== СТАТИСТИКА ====================
+  /api/stats/leaderboard:
+    get:
+      tags: [Stats]
+      summary: Получить списки лучших игроков
+      responses:
+        200:
+          description: Топ игроков по разным категориям
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaderboardResponse'
+        500:
+          description: Ошибка при получении данных
+
+  # ==================== ГРУППЫ ТОВАРОВ ====================
+  /api/goodsgroups:
+    get:
+      tags: [GoodsGroups]
+      summary: Получить все группы товаров
+      responses:
+        200:
+          description: Список групп
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GoodsGroup'
+
+    post:
+      tags: [GoodsGroups]
+      summary: Создать новую группу товаров
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoodsGroup'
+      responses:
+        201:
+          description: Группа создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsGroup'
+        400:
+          description: Неверные данные
+
+  /api/goodsgroups/{id}:
+    get:
+      tags: [GoodsGroups]
+      summary: Получить группу по ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Данные группы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsGroup'
+        404:
+          description: Группа не найдена
+
+    put:
+      tags: [GoodsGroups]
+      summary: Обновить группу
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoodsGroup'
+      responses:
+        200:
+          description: Группа обновлена
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        404:
+          description: Группа не найдена
+
+    delete:
+      tags: [GoodsGroups]
+      summary: Удалить группу
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Группа удалена
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        404:
+          description: Группа не найдена
+
+  # ==================== АДМИН-ПАНЕЛЬ ====================
+  /api/admin/users:
+    get:
+      tags: [Admin]
+      summary: Получить список всех пользователей
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: username
+          in: query
+          schema:
+            type: string
+          description: Поиск по имени
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [user, admin]
+          description: Фильтр по роли
+      responses:
+        200:
+          description: Список пользователей
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponse'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/User'
+        403:
+          description: Доступ запрещен (не админ)
+        401:
+          description: Требуется авторизация
+
+  /api/admin/stats:
+    get:
+      tags: [Admin]
+      summary: Получить общую статистику системы
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description: Статистика системы
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                      admins:
+                        type: integer
+                      regularUsers:
+                        type: integer
+                  pictures:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                      averagePrice:
+                        type: number
+                      byStyle:
+                        type: object
+                  goodsGroups:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                  system:
+                    type: object
+                    properties:
+                      uptime:
+                        type: number
+                      memoryUsage:
+                        type: object
+        403:
+          description: Доступ запрещен
+
+  /api/admin/users/role/{role}:
+    get:
+      tags: [Admin]
+      summary: Получить пользователей по роли
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: role
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [user, admin]
+      responses:
+        200:
+          description: Список пользователей с указанной ролью
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  role:
+                    type: string
+                  count:
+                    type: integer
+                  users:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+        403:
+          description: Доступ запрещен
+
+  # ==================== ОТЛАДКА ====================
+  /api/debug/db-check:
+    get:
+      tags: [Debug]
+      summary: Проверить состояние базы данных
+      responses:
+        200:
+          description: Информация о БД
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  database:
+                    type: object
+                    properties:
+                      achievementsInDb:
+                        type: integer
+                      usersInDb:
+                        type: integer
+                      hasData:
+                        type: boolean
+                      example:
+                        type: object
+                  session:
+                    type: object

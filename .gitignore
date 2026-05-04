@@ -1,0 +1,15 @@
+# Зависимости
+trade-project(Postgres)/trade-app/node_modules/
+
+# Конфигурация и секреты
+.env
+.env.*
+!.env.example
+
+# Локальные заметки с паролями (не коммитить)
+**/Password.txt
+
+# Логи и ОС
+*.log
+.DS_Store
+Thumbs.db

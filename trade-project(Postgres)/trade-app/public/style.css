@@ -1,0 +1,1920 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background: #1a1a2e;
+    min-height: 100vh;
+    padding: 20px;
+    color: #fff;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+}
+
+/* Game Header Styles */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+    z-index: 10;
+}
+
+.balance-display {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.btn-farm {
+    background: linear-gradient(45deg, #11998e, #38ef7d);
+    border: none;
+    padding: 10px 20px;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.2s;
+    margin-left: 10px;
+    position: relative;
+    z-index: 10;
+}
+
+.btn-farm:hover {
+    transform: scale(1.05);
+}
+
+/* Existing Header Styles */
+header {
+    text-align: center;
+    margin-bottom: 40px;
+    color: white;
+    position: relative;
+}
+
+h1 {
+    font-size: 3em;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.subtitle {
+    font-size: 1.2em;
+    opacity: 0.9;
+    margin-bottom: 20px;
+}
+
+.stats {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 10px 20px;
+    display: inline-block;
+    font-size: 1em;
+    z-index: 5;
+    position: relative;
+}
+
+.user-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 0.9em;
+    z-index: 1000;
+}
+
+.user-info {
+    color: #fff;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    white-space: nowrap;
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+    z-index: 1001;
+}
+
+.btn {
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+    white-space: nowrap;
+    position: relative;
+    z-index: 1001;
+}
+
+.btn-green {
+    background: #2ecc71;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+
+/* Pictures Grid - Updated for game */
+.pictures-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Picture Card with proper 3D properties */
+.picture-card {
+    background: #16213e;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #0f3460;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    
+    /* Important for 3D tilt */
+    transform-style: preserve-3d;
+    transform: perspective(1000px);
+    will-change: transform;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    z-index: 1;
+}
+
+.picture-card:hover {
+    box-shadow: 0 20px 40px rgba(233, 69, 96, 0.3);
+    border-color: #e94560;
+    z-index: 50;
+}
+
+/* Image container */
+.picture-image-container {
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+}
+
+.picture-image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+    display: block;
+}
+
+.picture-image-container:hover img {
+    transform: scale(1.05);
+}
+
+/* Picture info */
+.picture-info {
+    padding: 15px;
+    position: relative;
+    background: #16213e;
+    transform-style: preserve-3d;
+    transform: translateZ(15px);
+    z-index: 3;
+}
+
+.picture-info h2 {
+    font-size: 1.5em;
+    margin-bottom: 10px;
+    color: #fff;
+    position: relative;
+    z-index: 4;
+}
+
+.picture-info p {
+    font-size: 0.9em;
+    line-height: 1.6;
+    margin-bottom: 5px;
+    color: #ccc;
+    position: relative;
+    z-index: 4;
+}
+
+.price {
+    font-weight: bold;
+    color: #ffd700;
+    margin-top: 10px;
+    font-size: 1.1em;
+    position: relative;
+    z-index: 4;
+}
+
+.owner-name {
+    font-size: 0.85em;
+    color: #7f8c8d;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 4;
+}
+
+.delete-btn {
+    background: #c0392b;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.3s;
+    width: 100%;
+    transform: translateZ(10px);
+    position: relative;
+    z-index: 20;
+}
+
+.delete-btn:hover {
+    background: #e74c3c;
+    transform: translateZ(20px) scale(1.02);
+}
+
+/* Game-specific elements */
+.yield-badge {
+    background: rgba(56, 239, 125, 0.2);
+    color: #38ef7d;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    display: inline-block;
+    margin-left: 10px;
+    transform: translateZ(15px);
+    position: relative;
+    z-index: 15;
+}
+
+.game-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    position: relative;
+    z-index: 30;
+}
+
+.btn-buy, .btn-sell, .btn-green {
+    flex: 1;
+    padding: 12px 8px;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s;
+    transform: translateZ(10px);
+    position: relative;
+    z-index: 40;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    min-width: 0;
+    pointer-events: auto !important;
+}
+
+.btn-buy {
+    background: #e94560;
+}
+
+.btn-buy:hover:not(:disabled) {
+    background: #ff6b8b;
+    transform: translateZ(20px) scale(1.02);
+}
+
+.btn-buy:disabled {
+    background: #555;
+    cursor: not-allowed;
+    transform: translateZ(5px);
+    opacity: 0.7;
+}
+
+.btn-sell {
+    background: #ffa726;
+}
+
+.btn-sell:hover {
+    background: #ffb74d;
+    transform: translateZ(20px) scale(1.02);
+}
+
+.btn-green {
+    background: #2ecc71;
+}
+
+.btn-green:hover {
+    background: #27ae60;
+    transform: translateZ(20px) scale(1.02);
+}
+
+.owner-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.7);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    color: #4caf50;
+    font-weight: bold;
+    transform: translateZ(30px);
+    z-index: 500;
+    border: 1px solid #4caf50;
+    pointer-events: none;
+}
+
+/* Accumulated income */
+.accumulated-income {
+    color: #38ef7d;
+    font-size: 0.9em;
+    margin: 8px 0;
+    font-weight: bold;
+    text-align: center;
+    padding: 5px;
+    background: rgba(56, 239, 125, 0.1);
+    border-radius: 5px;
+    transform: translateZ(10px);
+    border: 1px solid rgba(56, 239, 125, 0.3);
+    position: relative;
+    z-index: 20;
+}
+
+/* Modal window */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.5);
+    padding-top: 60px;
+}
+
+.modal-content {
+    background-color: #16213e;
+    margin: 5% auto;
+    padding: 20px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s ease-out;
+    color: white;
+    border: 1px solid #0f3460;
+    z-index: 2001;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+/* Стили для скролла в модальном окне */
+.modal-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+    background: #16213e;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+    background: #e94560;
+    border-radius: 4px;
+}
+
+.close {
+    color: #aaa;
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 2002;
+}
+
+.close:hover,
+.close:focus {
+    color: #fff;
+    text-decoration: none;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #ccc;
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"],
+.form-group input[type="number"],
+.form-group input[type="url"],
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid #0f3460;
+    border-radius: 5px;
+    font-size: 1em;
+    color: white;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #e94560;
+}
+
+/* Контейнер для превью */
+.preview-card-container {
+    width: 100%;
+    margin: 15px 0;
+    display: none;
+    border: 2px solid #e94560;
+    border-radius: 10px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.preview-title {
+    font-size: 0.9rem;
+    color: #e94560;
+    margin-bottom: 8px;
+    text-align: center;
+    font-weight: bold;
+}
+
+/* Сама карточка в превью */
+.focus-preview-box {
+    width: 200px;
+    height: 250px;
+    margin: 0 auto;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    background-color: #000;
+}
+
+.focus-preview-img {
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center 50%;
+}
+
+/* Информационная плашка под превью */
+.size-info-badge {
+    display: block;
+    text-align: center;
+    font-size: 0.8rem;
+    margin-top: 10px;
+    color: #ffd700;
+}
+
+/* Стили для формы добавления */
+#add-picture-form label {
+    color: #ccc;
+    font-size: 0.9rem;
+    margin-top: 5px;
+}
+
+#add-picture-form input,
+#add-picture-form select,
+#add-picture-form textarea {
+    width: 100%;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid #0f3460;
+    border-radius: 5px;
+    color: white;
+    margin-bottom: 5px;
+}
+
+#add-picture-form input:focus,
+#add-picture-form select:focus,
+#add-picture-form textarea:focus {
+    outline: none;
+    border-color: #e94560;
+}
+
+#add-picture-form input[type="range"] {
+    padding: 0;
+    height: 20px;
+}
+
+#price-display {
+    font-weight: bold;
+    color: #ffd700;
+    margin-left: 5px;
+}
+
+/* Notifications */
+.error {
+    color: #ff6b6b;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+/* Fullscreen preview for 3D view */
+.fullscreen-preview {
+    perspective: 1000px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+    cursor: grab;
+    position: relative;
+    z-index: 2001;
+}
+
+.fullscreen-preview img {
+    cursor: zoom-in;
+    transition: transform 0.05s linear;
+    box-shadow: 0 50px 100px rgba(0,0,0,0.5);
+    border: 15px solid #2c2c2c;
+    border-radius: 8px;
+    max-width: 100%;
+    max-height: 70vh;
+    position: relative;
+    z-index: 2002;
+}
+
+.fullscreen-preview:active img {
+    cursor: grabbing;
+}
+
+/* Анимации */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+    .user-panel {
+        position: relative;
+        margin-top: 10px;
+        justify-content: flex-end;
+    }
+    
+    header {
+        padding-top: 50px;
+    }
+}
+
+@media (max-width: 768px) {
+    .game-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+    
+    .game-header h1 {
+        font-size: 2em;
+    }
+    
+    .user-panel {
+        position: static;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 0;
+        background: rgba(0,0,0,0.2);
+        padding: 10px;
+        border-radius: 8px;
+        width: 100%;
+    }
+    
+    .user-info {
+        max-width: 100%;
+        text-align: center;
+    }
+    
+    .pictures-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 15px;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 10% auto;
+        padding: 15px;
+    }
+
+    .picture-image-container {
+        height: 180px;
+    }
+    
+    .game-buttons {
+        flex-wrap: wrap;
+    }
+    
+    .btn-buy, .btn-sell, .btn-green {
+        font-size: 0.8rem;
+        padding: 10px 5px;
+        min-width: 80px;
+    }
+}
+
+/* Glow effect for cards */
+.picture-card {
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.picture-card:hover {
+    box-shadow: 0 15px 40px rgba(233, 69, 96, 0.3);
+    border-color: #e94560;
+}
+
+/* Stats styles */
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.stat-item {
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.stat-item .value {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: #e94560;
+    display: block;
+}
+
+.stat-item .label {
+    font-size: 0.9em;
+    color: #ccc;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #16213e;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #e94560;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #ff6b8b;
+}
+
+/* Remove default hover effect that interferes with 3D */
+.picture-card:hover {
+    transform: none;
+}
+
+/* Message container */
+#message-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+
+#message-container .error,
+#message-container .success {
+    padding: 15px 20px;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    animation: slideIn 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+#message-container .error {
+    background: #e74c3c;
+}
+
+#message-container .success {
+    background: #2ecc71;
+}
+
+/* Убираем подсказку */
+.fullscreen-preview p {
+    display: none;
+}
+
+/* Дополнительные стили для обеспечения кликабельности */
+.picture-card * {
+    pointer-events: auto;
+}
+
+.picture-info {
+    pointer-events: auto;
+}
+
+.game-buttons {
+    pointer-events: auto;
+}
+
+/* Исправление для Vanilla Tilt - не блокирует клики */
+[data-tilt] {
+    pointer-events: auto !important;
+}
+
+/* Убеждаемся что user-panel всегда сверху, но не блокирует карточки */
+.user-panel {
+    pointer-events: auto;
+}
+
+.user-panel * {
+    pointer-events: auto;
+}
+
+/* Увеличиваем область клика для кнопок */
+.btn-buy, .btn-sell, .btn-green {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Новые стили для отображения эпохи и фокуса */
+
+/* Бейдж эпохи */
+.era-badge {
+    background: rgba(233, 69, 96, 0.2);
+    color: #e94560;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    display: inline-block;
+    margin-right: 8px;
+    border: 1px solid rgba(233, 69, 96, 0.3);
+    transform: translateZ(15px);
+}
+
+/* Информация о размере */
+.size-info {
+    font-size: 0.85rem;
+    color: #888;
+    margin: 5px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transform: translateZ(10px);
+}
+
+/* Индикатор фокуса (для отладки/информации) */
+.focus-indicator {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #ffd700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    transform: translateZ(25px);
+    border: 1px solid #ffd700;
+    z-index: 100;
+}
+
+/* Стиль для изображения с кастомизацией фокуса */
+.picture-image-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.picture-image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center var(--focus-y, 50%);
+    transition: transform 0.3s ease;
+    display: block;
+}
+
+/* Альтернативный вариант с background-image */
+.picture-image-bg {
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center var(--focus-y, 50%);
+    transition: transform 0.3s ease;
+}
+
+.picture-image-bg:hover {
+    transform: scale(1.05);
+}
+
+/* Фильтры для галереи */
+.gallery-filters {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: center;
+    backdrop-filter: blur(10px);
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-group label {
+    color: #ccc;
+    font-size: 0.9rem;
+}
+
+.filter-select {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid #0f3460;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.filter-select:hover {
+    border-color: #e94560;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: #e94560;
+}
+
+/* Медиа-запросы для фильтров */
+@media (max-width: 768px) {
+    .gallery-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .filter-select {
+        width: 100%;
+    }
+}
+
+/* Leaderboard Styles */
+.leaderboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.leaderboard-column {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 15px;
+    border-radius: 10px;
+    border-top: 3px solid #e94560;
+}
+
+.leaderboard-column h3 {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.3s ease;
+}
+
+.leaderboard-item:hover {
+    background: rgba(255,255,255,0.1);
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.leaderboard-item:first-child {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.leaderboard-item:first-child span:first-child {
+    font-size: 1.1em;
+}
+
+.leaderboard-item:first-child span:last-child {
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+/* Drag and Drop Zone */
+.drop-zone {
+    border: 2px dashed #0f3460;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin: 10px 0;
+    color: #ccc;
+}
+
+.drop-zone:hover {
+    border-color: #e94560;
+    background: rgba(233, 69, 96, 0.1);
+}
+
+.drop-zone.active {
+    border-color: #38ef7d;
+    background: rgba(56, 239, 125, 0.1);
+    transform: scale(1.02);
+}
+
+/* Улучшения для модального окна с лидербордом */
+.modal-content .leaderboard-grid {
+    margin-bottom: 20px;
+}
+
+/* Адаптивность для лидерборда */
+@media (max-width: 768px) {
+    .leaderboard-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .leaderboard-column {
+        padding: 12px;
+    }
+    
+    .leaderboard-item {
+        font-size: 0.9rem;
+    }
+}
+
+/* Анимация для появления лидерборда */
+.leaderboard-item {
+    animation: slideInFromLeft 0.3s ease-out;
+    animation-fill-mode: both;
+}
+
+.leaderboard-item:nth-child(1) { animation-delay: 0.1s; }
+.leaderboard-item:nth-child(2) { animation-delay: 0.2s; }
+.leaderboard-item:nth-child(3) { animation-delay: 0.3s; }
+.leaderboard-item:nth-child(4) { animation-delay: 0.4s; }
+.leaderboard-item:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes slideInFromLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ============================================
+   ИСПРАВЛЕНИЕ: Стилизация выпадающих списков (SELECT)
+   ============================================ */
+
+/* Основной стиль для элемента select */
+select,
+.modal-content select,
+#add-picture-form select {
+    background-color: #1e2a47; /* Темно-синий фон, как у карточек */
+    color: #ffffff; /* Белый текст */
+    border: 2px solid #0f3460; /* Темно-синяя рамка */
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 1rem;
+    width: 100%;
+    cursor: pointer;
+    outline: none;
+    appearance: none; /* Убираем стандартную стрелку браузера */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    /* Добавляем свою стрелку для красоты */
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e94560' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 16px;
+}
+
+/* Стиль для элемента select при наведении */
+select:hover,
+.modal-content select:hover,
+#add-picture-form select:hover {
+    border-color: #e94560; /* Розовая рамка при наведении */
+    box-shadow: 0 0 10px rgba(233, 69, 96, 0.3);
+}
+
+/* Стиль для элемента select в фокусе */
+select:focus,
+.modal-content select:focus,
+#add-picture-form select:focus {
+    border-color: #e94560;
+    box-shadow: 0 0 15px rgba(233, 69, 96, 0.5);
+}
+
+/* Стилизация ВЫПАДАЮЩЕГО СПИСКА (option) */
+/* Эти стили работают в большинстве современных браузеров */
+select option,
+.modal-content select option,
+#add-picture-form select option {
+    background-color: #16213e; /* Темный фон для выпадающего меню */
+    color: #ffffff; /* Белый текст для опций */
+    padding: 12px;
+    font-size: 1rem;
+    border: none;
+}
+
+/* Стиль для option при наведении (работает в Firefox, Chrome, Edge) */
+select option:hover,
+.modal-content select option:hover,
+#add-picture-form select option:hover {
+    background-color: #e94560 !important; /* Розовый фон при наведении */
+    color: #ffffff !important;
+}
+
+/* Для Chrome и Safari можно использовать ::check() псевдо-элемент, но он ограничен */
+select option:checked,
+.modal-content select option:checked,
+#add-picture-form select option:checked {
+    background-color: #e94560; /* Розовый фон для выбранного пункта */
+    color: #ffffff;
+    font-weight: bold;
+}
+
+/* Дополнительная стилизация для Firefox */
+@-moz-document url-prefix() {
+    select option,
+    .modal-content select option,
+    #add-picture-form select option {
+        background-color: #16213e;
+        color: #ffffff;
+    }
+}
+
+/* Убираем стандартный фокус в Firefox */
+select:-moz-focusring,
+.modal-content select:-moz-focusring,
+#add-picture-form select:-moz-focusring {
+    color: transparent;
+    text-shadow: 0 0 0 #ffffff;
+}
+
+/* Улучшаем читаемость в мобильных браузерах */
+@media (max-width: 768px) {
+    select,
+    .modal-content select,
+    #add-picture-form select {
+        font-size: 16px; /* Предотвращает масштабирование на iOS */
+        padding: 14px 15px;
+    }
+}
+
+/* ============================================
+   СТИЛИ ДЛЯ ДОСТИЖЕНИЙ (ПОЛНАЯ ВЕРСИЯ)
+   ============================================ */
+
+/* Кнопка достижений */
+.achievements-btn {
+    background: linear-gradient(45deg, #e94560, #ff6b8b);
+    border: none;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+    overflow: hidden;
+}
+
+.achievements-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.achievements-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+}
+
+.achievements-btn:hover::before {
+    left: 100%;
+}
+
+/* Модальное окно достижений */
+.achievements-modal {
+    padding: 10px;
+}
+
+.achievements-title {
+    color: #e94560;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+}
+
+.achievements-subtitle {
+    color: #ccc;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+}
+
+/* Статистика достижений */
+.achievements-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 25px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stat-circle {
+    text-align: center;
+    position: relative;
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #ccc;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Общий прогресс */
+.total-progress-container {
+    margin-bottom: 25px;
+    padding: 0 10px;
+}
+
+.total-progress-bar {
+    width: 100%;
+    height: 20px;
+    background: #16213e;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 8px;
+    border: 1px solid #0f3460;
+}
+
+.total-progress-fill {
+    height: 100%;
+    background: linear-gradient(45deg, #e94560, #ffd700);
+    transition: width 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.total-progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shimmer 2s infinite;
+    transform: translateX(-100%);
+}
+
+.total-progress-label {
+    text-align: center;
+    color: #ffd700;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+/* Список достижений */
+.achievements-list {
+    max-height: 50vh;
+    overflow-y: auto;
+    padding-right: 10px;
+    margin-bottom: 20px;
+}
+
+.achievements-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.achievements-list::-webkit-scrollbar-track {
+    background: #16213e;
+    border-radius: 4px;
+}
+
+.achievements-list::-webkit-scrollbar-thumb {
+    background: #e94560;
+    border-radius: 4px;
+}
+
+.achievements-list::-webkit-scrollbar-thumb:hover {
+    background: #ff6b8b;
+}
+
+/* Карточка достижения */
+.achievement-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid #0f3460;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+    animation: slideIn 0.3s ease-out;
+}
+
+.achievement-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    border-color: #e94560;
+}
+
+/* Разблокированное достижение */
+.achievement-unlocked {
+    border-color: #ffd700;
+    background: linear-gradient(45deg, rgba(255, 215, 0, 0.1), rgba(233, 69, 96, 0.1));
+}
+
+.achievement-unlocked:hover {
+    border-color: #38ef7d;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+/* Заблокированное достижение */
+.achievement-locked {
+    opacity: 0.8;
+    filter: grayscale(0.3);
+}
+
+/* Шапка достижения */
+.achievement-header {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+.achievement-icon {
+    font-size: 2.5rem;
+    min-width: 50px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.achievement-unlocked .achievement-icon {
+    animation: glow 2s ease-in-out infinite;
+}
+
+.achievement-locked .achievement-icon {
+    filter: grayscale(100%);
+    opacity: 0.7;
+}
+
+.achievement-info {
+    flex: 1;
+}
+
+.achievement-name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.achievement-name {
+    color: #fff;
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.achievement-unlocked .achievement-name {
+    color: #ffd700;
+}
+
+.achievement-badge {
+    background: #38ef7d;
+    color: #000;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.achievement-description {
+    color: #ccc;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+/* Условие достижения */
+.achievement-condition {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.condition-icon {
+    font-size: 1.2rem;
+}
+
+.condition-text {
+    color: #ccc;
+}
+
+.condition-text strong {
+    color: #ffd700;
+    font-size: 1rem;
+}
+
+/* Прогресс-бар достижения */
+.achievement-progress {
+    margin-top: 10px;
+}
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    color: #aaa;
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+}
+
+.progress-percent {
+    color: #e94560;
+    font-weight: bold;
+}
+
+.progress-percent.completed {
+    color: #38ef7d;
+}
+
+.progress-bar-container {
+    width: 100%;
+    height: 8px;
+    background: #16213e;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(45deg, #e94560, #ff6b8b);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.achievement-unlocked .progress-bar-fill {
+    background: linear-gradient(45deg, #38ef7d, #11998e);
+}
+
+.progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shimmer 2s infinite;
+    transform: translateX(-100%);
+}
+
+/* Дата получения */
+.achievement-date {
+    margin-top: 12px;
+    color: #888;
+    font-size: 0.8rem;
+    text-align: right;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 8px;
+}
+
+/* Кнопки действий */
+.achievements-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.achievements-all-btn {
+    background: #ffa726;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    flex: 1;
+}
+
+.achievements-all-btn:hover {
+    background: #ffb74d;
+    transform: translateY(-2px);
+}
+
+.achievements-back-btn {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    flex: 1;
+}
+
+.achievements-back-btn:hover {
+    background: #5dade2;
+    transform: translateY(-2px);
+}
+
+.achievements-close-btn {
+    background: #95a5a6;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    flex: 1;
+}
+
+.achievements-close-btn:hover {
+    background: #7f8c8d;
+    transform: translateY(-2px);
+}
+
+/* Статистика в шапке */
+#achievements-count {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+#total-achievements {
+    color: #e94560;
+    font-weight: bold;
+}
+
+/* Анимации */
+@keyframes glow {
+    0%, 100% {
+        filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5));
+    }
+    50% {
+        filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+    }
+}
+
+@keyframes shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Улучшенные стили для модального окна */
+.modal-title {
+    color: #e94560;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .achievements-stats {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .stat-circle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 15px;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+    }
+    
+    .achievement-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    
+    .achievement-name-row {
+        justify-content: center;
+    }
+    
+    .achievement-icon {
+        font-size: 2rem;
+    }
+    
+    .achievements-actions {
+        flex-direction: column;
+    }
+    
+    .achievements-all-btn,
+    .achievements-back-btn,
+    .achievements-close-btn {
+        width: 100%;
+    }
+}
+
+/* Для очень маленьких экранов */
+@media (max-width: 480px) {
+    .achievement-item {
+        padding: 12px;
+    }
+    
+    .achievement-name {
+        font-size: 1rem;
+    }
+    
+    .achievement-description {
+        font-size: 0.8rem;
+    }
+    
+    .condition-text {
+        font-size: 0.8rem;
+    }
+    
+    .progress-label {
+        font-size: 0.75rem;
+    }
+}
+
+/* Дополнительные стили для статистики торговли */
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.stat-item {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #0f3460;
+    transition: all 0.3s ease;
+}
+
+.stat-item:hover {
+    transform: translateY(-3px);
+    border-color: #e94560;
+    box-shadow: 0 5px 15px rgba(233, 69, 96, 0.2);
+}
+
+.stat-item .value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #ffd700;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.stat-item .label {
+    font-size: 0.9rem;
+    color: #ccc;
+    display: block;
+}
+
+/* Стили для форм */
+.add-picture-form {
+    max-height: 70vh;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.add-picture-form::-webkit-scrollbar {
+    width: 8px;
+}
+
+.add-picture-form::-webkit-scrollbar-track {
+    background: #16213e;
+}
+
+.add-picture-form::-webkit-scrollbar-thumb {
+    background: #e94560;
+    border-radius: 4px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    color: #ccc;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid #0f3460;
+    border-radius: 5px;
+    color: white;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #e94560;
+    box-shadow: 0 0 10px rgba(233, 69, 96, 0.3);
+}
+
+.form-group input[type="range"] {
+    padding: 0;
+    height: 20px;
+}
+
+/* Улучшенные стили для лидерборда */
+.leaderboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.leaderboard-column {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 15px;
+    border-radius: 10px;
+    border-top: 3px solid #e94560;
+}
+
+.leaderboard-column h3 {
+    color: #ffd700;
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+    animation: slideInFromLeft 0.3s ease-out forwards;
+    opacity: 0;
+}
+
+.leaderboard-item:nth-child(1) { animation-delay: 0.1s; }
+.leaderboard-item:nth-child(2) { animation-delay: 0.2s; }
+.leaderboard-item:nth-child(3) { animation-delay: 0.3s; }
+.leaderboard-item:nth-child(4) { animation-delay: 0.4s; }
+.leaderboard-item:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes slideInFromLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.leaderboard-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateX(5px);
+}
+
+.leaderboard-item:first-child {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.wealth-value {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.collection-value {
+    color: #e94560;
+    font-weight: bold;
+}
+
+.income-value {
+    color: #38ef7d;
+    font-weight: bold;
+}
+
+.no-data {
+    color: #888;
+    text-align: center;
+    padding: 15px;
+    font-style: italic;
+}
+
+/* Уведомления */
+#message-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10000;
+}
+
+#message-container .error,
+#message-container .success {
+    padding: 15px 20px;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    animation: slideInRight 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    min-width: 250px;
+}
+
+#message-container .error {
+    background: linear-gradient(45deg, #e74c3c, #c0392b);
+}
+
+#message-container .success {
+    background: linear-gradient(45deg, #2ecc71, #27ae60);
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Стили для кнопок */
+.logout-btn {
+    background: #e74c3c !important;
+}
+
+.logout-btn:hover {
+    background: #c0392b !important;
+}
+
+.stats-btn {
+    background: #3498db !important;
+}
+
+.stats-btn:hover {
+    background: #2980b9 !important;
+}
+
+.leaderboard-btn {
+    background: #9b59b6 !important;
+}
+
+.leaderboard-btn:hover {
+    background: #8e44ad !important;
+}
+
+/* Дополнительные анимации для карточек */
+.picture-card {
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.picture-card:hover {
+    transform: translateY(-5px) scale(1.02);
+}
+
+/* Улучшенные стили для баланса */
+.balance-display {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .balance-display {
+        justify-content: center;
+    }
+}

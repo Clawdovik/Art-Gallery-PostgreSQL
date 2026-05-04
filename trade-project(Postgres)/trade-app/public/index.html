@@ -76,6 +76,14 @@
             checkLoginStatus();
             setupEventListeners();
             loadAchievementsCount();
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                const modal = document.getElementById('modal');
+                if (modal && modal.style.display === 'block') {
+                    closeModal();
+                }
+            });
         });
 
         // ==================== УТИЛИТЫ ====================
@@ -845,6 +853,13 @@
             const password = form.password.value;
             const role = form.role ? form.role.value : undefined;
 
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const prevLabel = submitBtn ? submitBtn.textContent : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Подождите…';
+            }
+
             try {
                 const response = await fetch(endpoint, {
                     method: 'POST',
@@ -871,6 +886,11 @@
             } catch (error) {
                 console.error('Ошибка аутентификации:', error);
                 showError('Ошибка связи с сервером.');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = prevLabel;
+                }
             }
         }
 

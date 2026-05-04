@@ -2,7 +2,16 @@
 
 Учебный проект: веб-приложение для управления коллекцией картин, торговли и пользователей с **PostgreSQL** и **Sequelize**.
 
-**Версия:** `1.1.0` · полная история изменений: [../../CHANGELOG.md](../../CHANGELOG.md)
+**Версия:** `1.2.0` · полная история изменений: [../../CHANGELOG.md](../../CHANGELOG.md)
+
+---
+
+## Что нового в версии 1.2.0
+
+- **`GET /api/health`** — ответ JSON: `ok`, `database`, `version`, `uptimeSeconds`. Если PostgreSQL недоступен — статус **503** и `ok: false`.
+- **`.env.example`** — скопируйте в `.env` и подставьте пароли (шаблон в репозитории, `.env` в git не коммитится).
+- **Escape** — закрывает открытое модальное окно.
+- **Вход / регистрация** — на время запроса кнопка отправки неактивна, подпись «Подождите…».
 
 ---
 
@@ -62,7 +71,18 @@ CREATE DATABASE "trade-app-db";
 
 ### 4. Файл окружения `.env`
 
-В каталоге **`trade-app`** (рядом с `package.json`) создайте файл **`.env`**. Пример:
+В каталоге **`trade-app`** (рядом с `package.json`) скопируйте шаблон и переименуйте:
+
+```bash
+# Windows (cmd)
+copy .env.example .env
+
+# Windows (PowerShell) / Linux / macOS
+# Copy-Item .env.example .env   # PowerShell
+# cp .env.example .env          # bash / zsh
+```
+
+Откройте **`.env`** и подставьте свои значения. Пример содержимого:
 
 ```env
 DB_HOST=localhost
@@ -104,6 +124,7 @@ npm start
 |-----|--------------------------------------------|
 | Интерфейс игры / галереи | http://localhost:6868 |
 | Swagger (API) | http://localhost:6868/api-docs |
+| Проверка БД и версии | http://localhost:6868/api/health |
 
 ---
 

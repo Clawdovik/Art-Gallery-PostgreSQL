@@ -2,7 +2,7 @@
 
 Веб-приложение «арт-галерея» с бэкендом на **Node.js + Express + Sequelize** и базой **PostgreSQL**. Исходный код сервера и фронтенда лежит в каталоге **`trade-project(Postgres)/trade-app/`**.
 
-**Текущая версия приложения:** `1.1.0` (см. [CHANGELOG.md](CHANGELOG.md)).
+**Текущая версия приложения:** `1.2.0` (см. [CHANGELOG.md](CHANGELOG.md)).
 
 ---
 
@@ -21,6 +21,14 @@
 | Вход / регистрация | Модальное окно не закрывается при выделении текста, если кнопка мыши отпущена на затемнённом фоне. |
 | Админ | Логин по умолчанию **Admin**, пароль **111111**; скрипт сброса пароля: `npm run reset-admin` (из каталога `trade-app`). |
 
+### Версия 1.2.0 (кратко)
+
+| Область | Изменение |
+|--------|------------|
+| API | `GET /api/health` — проверка БД и версии (удобно для отчётов и мониторинга). |
+| Репозиторий | Файл **`trade-app/.env.example`** — шаблон настроек без секретов. |
+| Интерфейс | Закрытие модалок по **Escape**; защита от двойной отправки форм входа и регистрации. |
+
 ---
 
 ## Быстрый старт
@@ -32,7 +40,7 @@
    cd trade-project(Postgres)/trade-app
    npm install
    ```
-4. Создайте файл **`.env`** в каталоге `trade-app` (см. пример ниже и полное руководство в [trade-app/README.md](trade-project(Postgres)/trade-app/README.md)).
+4. Скопируйте **`trade-app/.env.example`** в **`trade-app/.env`** и заполните значения (или создайте `.env` вручную по [trade-app/README.md](trade-project(Postgres)/trade-app/README.md)).
 5. Запуск: `npm start` или `npm run dev` (Windows: можно `start.server.bat`).
 
 Подробные шаги, переменные окружения, Swagger и сброс пароля администратора — в **[trade-app/README.md](trade-project(Postgres)/trade-app/README.md)**.

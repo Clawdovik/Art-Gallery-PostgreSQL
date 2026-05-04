@@ -115,6 +115,9 @@ async function startServer() {
         require("./app/routes/debug.routes")(app);
         console.log("  ✅ /api/debug (отладка)");
 
+        require("./app/routes/health.routes")(app);
+        console.log("  ✅ /api/health (проверка БД и версии)");
+
         console.log("✅ Все маршруты API зарегистрированы.");
 
         // ==================== ОБРАБОТКА ОСТАЛЬНЫХ ЗАПРОСОВ ====================
@@ -156,6 +159,7 @@ async function startServer() {
             console.log(`📝 API документация: http://localhost:${PORT}/api-docs`);
             console.log(`🏆 Достижения API: http://localhost:${PORT}/api/achievements`);
             console.log(`🔧 Debug API: http://localhost:${PORT}/api/debug/db-check`);
+            console.log(`❤️ Health: http://localhost:${PORT}/api/health`);
         });
 
     } catch (err) {

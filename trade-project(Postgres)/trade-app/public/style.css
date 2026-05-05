@@ -1959,3 +1959,538 @@ select:-moz-focusring,
         justify-content: center;
     }
 }
+
+/* =============================================================================
+   Светлая тема (временно по умолчанию): html.theme-light
+   Тёмная тема: уберите класс с <html> или ?theme=dark / localStorage ag-theme
+   ============================================================================= */
+html.theme-light body {
+    background: linear-gradient(165deg, #f4f6fb 0%, #e8edf5 45%, #eef2fa 100%);
+    color: #1b2430;
+}
+
+html.theme-light .game-header {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(203, 213, 225, 0.95);
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+}
+
+html.theme-light .game-header h1,
+html.theme-light .game-header .subtitle {
+    color: #1b2430;
+}
+
+html.theme-light header {
+    color: #1b2430;
+}
+
+html.theme-light h1 {
+    text-shadow: none;
+    color: #1b2430;
+}
+
+html.theme-light .subtitle {
+    color: #475569;
+    opacity: 1;
+}
+
+html.theme-light .stats {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+html.theme-light .user-info {
+    color: #1b2430;
+    background: rgba(241, 245, 249, 0.95);
+    border: 1px solid #e2e8f0;
+}
+
+html.theme-light .balance-display {
+    color: #334155;
+    text-shadow: none;
+}
+
+html.theme-light .balance-display span#user-balance {
+    color: #b45309;
+    font-weight: 800;
+}
+
+html.theme-light .gallery-refresh-banner {
+    background: linear-gradient(120deg, rgba(233, 69, 96, 0.12), rgba(255, 255, 255, 0.92));
+    border: 1px solid rgba(233, 69, 96, 0.28);
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+}
+
+html.theme-light .gallery-refresh-text {
+    color: #334155;
+}
+
+html.theme-light .gallery-refresh-version {
+    color: #0d9488;
+}
+
+html.theme-light .picture-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+html.theme-light .picture-card:hover {
+    box-shadow: 0 18px 40px rgba(233, 69, 96, 0.18);
+    border-color: #e94560;
+}
+
+html.theme-light .picture-info {
+    background: #f8fafc;
+}
+
+html.theme-light .picture-info h2 {
+    color: #1b2430;
+}
+
+html.theme-light .picture-info p {
+    color: #475569;
+}
+
+html.theme-light .price {
+    color: #b45309;
+    text-shadow: none;
+}
+
+html.theme-light .owner-name {
+    color: #64748b;
+}
+
+html.theme-light .owner-badge {
+    background: rgba(255, 255, 255, 0.92);
+    color: #15803d;
+    border-color: #86efac;
+}
+
+html.theme-light .accumulated-income {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.35);
+}
+
+html.theme-light .yield-badge {
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
+}
+
+html.theme-light .era-badge {
+    background: rgba(233, 69, 96, 0.1);
+    color: #be123c;
+    border-color: rgba(233, 69, 96, 0.25);
+}
+
+html.theme-light .size-info {
+    color: #64748b;
+}
+
+html.theme-light .focus-indicator {
+    background: rgba(255, 255, 255, 0.95);
+    color: #b45309;
+    border-color: #fbbf24;
+}
+
+html.theme-light .gallery-filters {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+html.theme-light .filter-group label {
+    color: #475569;
+}
+
+html.theme-light .filter-select {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #1b2430;
+}
+
+html.theme-light .modal {
+    background-color: rgba(15, 23, 42, 0.45);
+}
+
+html.theme-light .modal-content {
+    background-color: #ffffff;
+    color: #1b2430;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+}
+
+html.theme-light .modal-content::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+html.theme-light .close {
+    color: #64748b;
+}
+
+html.theme-light .close:hover,
+html.theme-light .close:focus {
+    color: #1b2430;
+}
+
+html.theme-light .form-group label,
+html.theme-light #add-picture-form label {
+    color: #475569;
+}
+
+html.theme-light .form-group input[type="text"],
+html.theme-light .form-group input[type="password"],
+html.theme-light .form-group input[type="number"],
+html.theme-light .form-group input[type="url"],
+html.theme-light .form-group textarea,
+html.theme-light .form-group select,
+html.theme-light #add-picture-form input,
+html.theme-light #add-picture-form select,
+html.theme-light #add-picture-form textarea {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #1b2430;
+}
+
+html.theme-light .preview-card-container {
+    background: #f8fafc;
+    border-color: rgba(233, 69, 96, 0.45);
+}
+
+html.theme-light .preview-title {
+    color: #be123c;
+}
+
+html.theme-light .size-info-badge {
+    color: #b45309;
+}
+
+html.theme-light .stat-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+html.theme-light .stat-item .label {
+    color: #64748b;
+}
+
+html.theme-light .stat-item .value {
+    color: #b45309;
+}
+
+html.theme-light .leaderboard-column {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+html.theme-light .leaderboard-column h3 {
+    color: #1b2430;
+}
+
+html.theme-light .leaderboard-item {
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+}
+
+html.theme-light .leaderboard-item:hover {
+    background: #f8fafc;
+}
+
+html.theme-light .no-data {
+    color: #94a3b8;
+}
+
+html.theme-light .drop-zone {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+}
+
+html.theme-light select,
+html.theme-light .modal-content select,
+html.theme-light #add-picture-form select {
+    background-color: #ffffff;
+    color: #1b2430;
+    border: 2px solid #cbd5e1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e94560' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+}
+
+html.theme-light select option,
+html.theme-light .modal-content select option,
+html.theme-light #add-picture-form select option {
+    background-color: #ffffff;
+    color: #1b2430;
+}
+
+html.theme-light .achievements-subtitle {
+    color: #475569;
+}
+
+html.theme-light .achievements-stats {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+html.theme-light .stat-label {
+    color: #64748b;
+}
+
+html.theme-light .stat-number {
+    color: #b45309;
+    text-shadow: none;
+}
+
+html.theme-light .total-progress-bar {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+}
+
+html.theme-light .total-progress-label {
+    color: #b45309;
+}
+
+html.theme-light .achievement-item {
+    background: #ffffff;
+    border-color: #e2e8f0;
+}
+
+html.theme-light .achievement-name {
+    color: #1b2430;
+}
+
+html.theme-light .achievement-description,
+html.theme-light .condition-text {
+    color: #475569;
+}
+
+html.theme-light .achievement-condition {
+    background: #f1f5f9;
+}
+
+html.theme-light .progress-label {
+    color: #64748b;
+}
+
+html.theme-light .progress-bar-container {
+    background: #e2e8f0;
+}
+
+html.theme-light .achievement-date {
+    color: #94a3b8;
+    border-top-color: #e2e8f0;
+}
+
+html.theme-light .achievements-actions {
+    border-top-color: #e2e8f0;
+}
+
+html.theme-light .modal-title {
+    color: #be123c;
+}
+
+html.theme-light .fullscreen-preview img {
+    border-color: #e2e8f0;
+    box-shadow: 0 40px 80px rgba(15, 23, 42, 0.15);
+}
+
+html.theme-light ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+html.theme-light ::-webkit-scrollbar-thumb {
+    background: #e94560;
+}
+
+html.theme-light ::-webkit-scrollbar-thumb:hover {
+    background: #f43f5e;
+}
+
+html.theme-light .add-picture-form::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+html.theme-light .achievements-list::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+@media (max-width: 768px) {
+    html.theme-light .user-panel {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid #e2e8f0;
+    }
+}
+
+/* =============================================================================
+   Header layout fix + theme switcher
+   ============================================================================= */
+.game-header {
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.game-header > div:last-child {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.user-panel {
+    position: static;
+    top: auto;
+    right: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 8px;
+    max-width: 100%;
+}
+
+.theme-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.theme-switcher label {
+    font-size: 0.85rem;
+    color: #d1d5db;
+    font-weight: 700;
+}
+
+#theme-select {
+    min-width: 130px;
+    border-radius: 6px;
+    border: 1px solid #0f3460;
+    background: rgba(22, 33, 62, 0.9);
+    color: #fff;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+}
+
+#theme-select:focus {
+    outline: none;
+    border-color: #e94560;
+}
+
+/* =============================================================================
+   Explicit dark class
+   ============================================================================= */
+html.theme-dark body {
+    background: #1a1a2e;
+    color: #fff;
+}
+
+/* =============================================================================
+   Thematic theme (gallery night neon)
+   ============================================================================= */
+html.theme-thematic body {
+    background:
+        radial-gradient(circle at 8% 12%, rgba(255, 214, 102, 0.16), transparent 32%),
+        radial-gradient(circle at 85% 14%, rgba(233, 69, 96, 0.2), transparent 38%),
+        linear-gradient(145deg, #0e1018 0%, #1d2240 55%, #2c1d3b 100%);
+    color: #f8fafc;
+}
+
+html.theme-thematic .game-header {
+    background: rgba(15, 17, 28, 0.8);
+    border: 1px solid rgba(251, 191, 36, 0.25);
+    box-shadow: 0 10px 30px rgba(7, 11, 30, 0.35);
+}
+
+html.theme-thematic .stats,
+html.theme-thematic .gallery-filters,
+html.theme-thematic .leaderboard-column,
+html.theme-thematic .stat-item,
+html.theme-thematic .picture-card,
+html.theme-thematic .modal-content {
+    background: rgba(17, 23, 43, 0.88);
+    border-color: rgba(251, 191, 36, 0.22);
+    box-shadow: 0 8px 24px rgba(7, 11, 30, 0.32);
+}
+
+html.theme-thematic .picture-info {
+    background: rgba(15, 20, 39, 0.95);
+}
+
+html.theme-thematic .subtitle,
+html.theme-thematic .picture-info p,
+html.theme-thematic .form-group label,
+html.theme-thematic #add-picture-form label,
+html.theme-thematic .gallery-refresh-text {
+    color: #dbe7ff;
+}
+
+html.theme-thematic .price,
+html.theme-thematic .balance-display span#user-balance,
+html.theme-thematic .stat-item .value,
+html.theme-thematic .stat-number {
+    color: #ffd166;
+    text-shadow: 0 0 10px rgba(255, 209, 102, 0.35);
+}
+
+html.theme-thematic .theme-switcher {
+    background: rgba(15, 17, 28, 0.78);
+    border-color: rgba(251, 191, 36, 0.22);
+}
+
+html.theme-thematic .theme-switcher label {
+    color: #fef3c7;
+}
+
+html.theme-thematic #theme-select {
+    background: rgba(10, 15, 33, 0.95);
+    border-color: rgba(251, 191, 36, 0.35);
+}
+
+html.theme-thematic .gallery-refresh-banner {
+    background: linear-gradient(120deg, rgba(233, 69, 96, 0.2), rgba(12, 18, 36, 0.94));
+    border-color: rgba(251, 191, 36, 0.28);
+}
+
+html.theme-light .theme-switcher {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #e2e8f0;
+}
+
+html.theme-light .theme-switcher label {
+    color: #475569;
+}
+
+html.theme-light #theme-select {
+    background: #fff;
+    color: #1b2430;
+    border: 1px solid #cbd5e1;
+}
+
+@media (max-width: 900px) {
+    .game-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .game-header > div:last-child {
+        margin-left: 0;
+        align-items: stretch;
+    }
+
+    .user-panel {
+        justify-content: flex-start;
+    }
+}
+
+html.theme-light select:-moz-focusring,
+html.theme-light .modal-content select:-moz-focusring,
+html.theme-light #add-picture-form select:-moz-focusring {
+    color: transparent;
+    text-shadow: 0 0 0 #1b2430;
+}

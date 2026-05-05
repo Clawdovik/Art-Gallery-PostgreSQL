@@ -4,6 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Art Gallery Tycoon</title>
+    <script>
+    (function () {
+        var THEMES = ['light', 'dark', 'thematic'];
+        var DEFAULT_THEME = 'light';
+
+        function normalizeTheme(value) {
+            return THEMES.indexOf(value) !== -1 ? value : DEFAULT_THEME;
+        }
+
+        function applyTheme(theme) {
+            var normalized = normalizeTheme(theme);
+            document.documentElement.classList.remove('theme-light', 'theme-dark', 'theme-thematic');
+            document.documentElement.classList.add('theme-' + normalized);
+        }
+
+        try {
+            var qTheme = normalizeTheme(new URLSearchParams(window.location.search).get('theme'));
+            var savedTheme = normalizeTheme(localStorage.getItem('ag-theme'));
+            var chosen = qTheme || savedTheme || DEFAULT_THEME;
+            applyTheme(chosen);
+            localStorage.setItem('ag-theme', chosen);
+            window.__AG_THEME__ = chosen;
+        } catch (e) {
+            applyTheme(DEFAULT_THEME);
+            window.__AG_THEME__ = DEFAULT_THEME;
+        }
+    })();
+    </script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,6 +45,14 @@
             <div style="text-align: right;">
                 <!-- Панель пользователя -->
                 <div class="user-panel">
+                    <div class="theme-switcher">
+                        <label for="theme-select">Тема</label>
+                        <select id="theme-select" aria-label="Выбор темы">
+                            <option value="light">Светлая</option>
+                            <option value="dark">Тёмная</option>
+                            <option value="thematic">Тематическая</option>
+                        </select>
+                    </div>
                     <span id="user-display" class="user-info" style="display: none;"></span>
                     <button id="login-btn" class="btn btn-green">Вход</button>
                     <button id="register-btn" class="btn btn-green">Регистрация</button>
@@ -83,6 +119,7 @@
             setupEventListeners();
             loadAchievementsCount();
             refreshVersionPill();
+            initThemeSwitcher();
 
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
@@ -103,6 +140,28 @@
                     if (d.version) el.textContent = 'v' + d.version;
                 }
             } catch (_) { /* ignore */ }
+        }
+
+        function applyTheme(themeName) {
+            const normalized = ['light', 'dark', 'thematic'].includes(themeName) ? themeName : 'light';
+            document.documentElement.classList.remove('theme-light', 'theme-dark', 'theme-thematic');
+            document.documentElement.classList.add('theme-' + normalized);
+            try {
+                localStorage.setItem('ag-theme', normalized);
+            } catch (_) { /* ignore */ }
+            window.__AG_THEME__ = normalized;
+        }
+
+        function initThemeSwitcher() {
+            const select = document.getElementById('theme-select');
+            if (!select) return;
+
+            const current = window.__AG_THEME__ || 'light';
+            select.value = current;
+
+            select.addEventListener('change', (event) => {
+                applyTheme(event.target.value);
+            });
         }
 
         // ==================== УТИЛИТЫ ====================

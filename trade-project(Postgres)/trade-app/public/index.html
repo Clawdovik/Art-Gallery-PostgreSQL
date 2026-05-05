@@ -10,7 +10,7 @@
         var DEFAULT_THEME = 'light';
 
         function normalizeTheme(value) {
-            return THEMES.indexOf(value) !== -1 ? value : DEFAULT_THEME;
+            return THEMES.indexOf(value) !== -1 ? value : null;
         }
 
         function applyTheme(theme) {
@@ -142,8 +142,10 @@
             } catch (_) { /* ignore */ }
         }
 
+        const THEME_OPTIONS = ['light', 'dark', 'thematic'];
+
         function applyTheme(themeName) {
-            const normalized = ['light', 'dark', 'thematic'].includes(themeName) ? themeName : 'light';
+            const normalized = THEME_OPTIONS.includes(themeName) ? themeName : 'light';
             document.documentElement.classList.remove('theme-light', 'theme-dark', 'theme-thematic');
             document.documentElement.classList.add('theme-' + normalized);
             try {
@@ -161,6 +163,17 @@
 
             select.addEventListener('change', (event) => {
                 applyTheme(event.target.value);
+            });
+
+            // Fast keyboard switch for demos/screenshots.
+            document.addEventListener('keydown', (event) => {
+                if (!event.altKey || event.key.toLowerCase() !== 't') return;
+                const current = window.__AG_THEME__ || 'light';
+                const index = THEME_OPTIONS.indexOf(current);
+                const nextTheme = THEME_OPTIONS[(index + 1) % THEME_OPTIONS.length];
+                select.value = nextTheme;
+                applyTheme(nextTheme);
+                showMessage('success', `Тема: ${nextTheme}`);
             });
         }
 

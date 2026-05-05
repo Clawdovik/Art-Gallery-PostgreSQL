@@ -1,6 +1,6 @@
 {
   "name": "trade-app",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Trade application with Sequelize and PostgreSQL",
   "main": "server.js",
   "scripts": {

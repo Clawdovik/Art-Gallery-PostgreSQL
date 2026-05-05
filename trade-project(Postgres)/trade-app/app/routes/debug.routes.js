@@ -1,9 +1,13 @@
 // app/routes/debug.routes.js
 module.exports = app => {
     const db = require("../models");
+    const { ensureAdmin } = require("../middleware/auth.middleware.js");
     const router = require("express").Router();
 
-    router.get("/db-check", async (req, res) => {
+    router.get("/db-check", ensureAdmin, async (req, res) => {
+        if (process.env.NODE_ENV === 'production') {
+            return res.status(404).json({ error: "Не найдено" });
+        }
         try {
             const achievementsCount = await db.achievement.count();
             const usersCount = await db.user.count();

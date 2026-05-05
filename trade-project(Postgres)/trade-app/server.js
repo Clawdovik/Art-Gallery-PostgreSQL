@@ -13,6 +13,8 @@ const dbConfig = require('./app/config/db.config.js');
 
 const app = express();
 const PORT = process.env.PORT || parseInt(process.env.NODE_LOCAL_PORT) || 6868;
+const isProduction = process.env.NODE_ENV === 'production';
+const sessionSecret = process.env.SESSION_SECRET || '';
 
 // Загружаем Swagger файл
 const swaggerDocument = YAML.load('./swagger.yaml');
@@ -34,21 +36,34 @@ async function startServer() {
             tableName: 'user_sessions',
         });
 
+        if (!sessionSecret) {
+            if (isProduction) {
+                throw new Error("SESSION_SECRET must be set in production");
+            }
+            console.warn("⚠️ SESSION_SECRET не задан. Используется dev-secret только для локальной разработки.");
+        }
+
+        if (isProduction) {
+            app.set('trust proxy', 1);
+        }
+
         app.use(session({
             store: sessionStore,
-            secret: process.env.SESSION_SECRET || 'secret-key',
+            secret: sessionSecret || 'dev-insecure-session-secret-change-me',
             resave: false,
             saveUninitialized: false,
             cookie: {
                 maxAge: 24 * 60 * 60 * 1000, // 1 день
                 httpOnly: true,
-                secure: false // true только для HTTPS
+                secure: isProduction,
+                sameSite: 'lax'
             }
         }));
 
         // Синхронизация БД
         console.log("🔄 Синхронизация базы данных...");
-        await db.sequelize.sync({ alter: true });
+        const shouldAlterSchema = process.env.DB_SYNC_ALTER === 'true';
+        await db.sequelize.sync(shouldAlterSchema ? { alter: true } : {});
         console.log("✅ База данных синхронизирована.");
 
         // ========== ИНИЦИАЛИЗАЦИЯ ДОСТИЖЕНИЙ (ТОЛЬКО ДОСТИЖЕНИЯ) ==========

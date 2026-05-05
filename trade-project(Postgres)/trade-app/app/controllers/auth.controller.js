@@ -46,78 +46,37 @@ exports.login = async (req, res) => {
       return res.status(500).json({ error: "Модель пользователя не настроена на сервере" });
     }
     
-    console.log(`🔐 Попытка входа для пользователя: ${username}`);
-    
     // ВАЖНО: Используем scope 'withPassword' чтобы получить пароль из базы
     const user = await db.user.scope('withPassword').findOne({ 
       where: { username } 
     });
     
     if (!user) {
-      console.log(`❌ Пользователь '${username}' не найден`);
       return res.status(401).json({ error: "Неверное имя пользователя или пароль" });
     }
-
-    console.log(`✅ Найден пользователь: ${user.username}, ID: ${user.id}`);
-    console.log(`📝 Пароль загружен из базы: ${user.password ? 'ДА' : 'НЕТ'}`);
-    console.log(`   Формат пароля: ${user.password ? user.password.substring(0, 30) + '...' : 'НЕТ'}`);
     
     let isValid = false;
     
     // Проверяем, загрузился ли пароль
     if (!user.password) {
-      console.error('❌ КРИТИЧЕСКАЯ ОШИБКА: Пароль не загружен из базы!');
-      console.error('   Возможные причины:');
-      console.error('   1. Scope "withPassword" не работает');
-      console.error('   2. Пароль не существует в базе');
-      console.error('   3. Проблема с определением модели');
-      
-      // Пробуем загрузить пользователя без scope для диагностики
-      const userWithoutScope = await db.user.findOne({ where: { username } });
-      console.error('   Данные без scope:', {
-        id: userWithoutScope?.id,
-        username: userWithoutScope?.username,
-        hasPassword: !!userWithoutScope?.password
-      });
-      
+      console.error('❌ Ошибка входа: пароль пользователя недоступен для проверки.');
       return res.status(500).json({ error: "Внутренняя ошибка сервера" });
     }
     
     // Пробуем использовать метод validatePassword из модели
     if (typeof user.validatePassword === 'function') {
-      console.log('🔄 Используем метод validatePassword() из модели');
       isValid = await user.validatePassword(password);
     } else {
-      console.log('🔄 Используем bcrypt.compare() напрямую');
-      
       // Проверяем формат пароля перед сравнением
       if (!user.password.startsWith('$2')) {
-        console.error(`❌ Пароль не в bcrypt формате! Начинается с: "${user.password.substring(0, 10)}"`);
-        console.error(`   Возможно, пароль не хеширован или поврежден`);
-        
-        // Попробуем захешировать пароль на лету (для теста)
-        try {
-          console.log('🔄 Пробуем хешировать пароль для сравнения...');
-          const hashedInput = await bcrypt.hash(password, 10);
-          isValid = hashedInput === user.password;
-        } catch (hashError) {
-          console.error('❌ Ошибка при хешировании:', hashError);
-          isValid = false;
-        }
+        // Невалидный формат хеша в базе.
+        isValid = false;
       } else {
         isValid = await bcrypt.compare(password, user.password);
       }
     }
     
-    console.log(`📊 Результат проверки пароля: ${isValid}`);
-    
     if (!isValid) {
-      console.log(`🔍 Детали для отладки:`);
-      console.log(`   Введенный пароль: "${password}" (${password.length} символов)`);
-      console.log(`   Пароль в базе: ${user.password.length} символов`);
-      console.log(`   Начинается с: ${user.password.substring(0, 10)}...`);
-      console.log(`   Похож на bcrypt: ${user.password.startsWith('$2') ? 'ДА' : 'НЕТ'}`);
-      
       return res.status(401).json({ error: "Неверное имя пользователя или пароль" });
     }
 
@@ -137,12 +96,10 @@ exports.login = async (req, res) => {
       userResponse.email = user.email;
     }
 
-    console.log(`🎉 Успешный вход! Пользователь: ${user.username}, роль: ${user.role}`);
     res.json(userResponse);
   } catch (err) {
     console.error("❌ Ошибка входа:", err.message);
-    console.error("Stack trace:", err.stack);
-    res.status(500).json({ error: err.message || String(err) });
+    res.status(500).json({ error: "Внутренняя ошибка сервера" });
   }
 };
 
